@@ -61,12 +61,12 @@ fun Modifier.softShadow(
                 is Outline.Rounded -> {
                     val r = outline.roundRect
                     val g = RoundRect(
-                        r.left - grow, r.top - grow, r.right + grow, r.bottom + grow,
+                        r.left - grow + offset.x, r.top - grow + offset.y, r.right + grow + offset.x, r.bottom + grow + offset.y,
                         CornerRadius(r.topLeftCornerRadius.x + grow, r.topLeftCornerRadius.y + grow),
                         CornerRadius(r.topRightCornerRadius.x + grow, r.topRightCornerRadius.y + grow),
                         CornerRadius(r.bottomRightCornerRadius.x + grow, r.bottomRightCornerRadius.y + grow),
                         CornerRadius(r.bottomLeftCornerRadius.x + grow, r.bottomLeftCornerRadius.y + grow),
-                    ).translate(offset)
+                    )
                     layerPath.rewind()
                     layerPath.addRoundRect(g)
                     drawPath(layerPath, c)
@@ -74,9 +74,9 @@ fun Modifier.softShadow(
                 is Outline.Rectangle -> {
                     val r = outline.rect
                     val g = RoundRect(
-                        r.left - grow, r.top - grow, r.right + grow, r.bottom + grow,
+                        r.left - grow + offset.x, r.top - grow + offset.y, r.right + grow + offset.x, r.bottom + grow + offset.y,
                         CornerRadius(grow.coerceAtLeast(0f)),
-                    ).translate(offset)
+                    )
                     layerPath.rewind()
                     layerPath.addRoundRect(g)
                     drawPath(layerPath, c)

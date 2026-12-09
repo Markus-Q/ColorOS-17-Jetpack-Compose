@@ -21,6 +21,7 @@ graph LR
     iris_popups --> iris_core
     iris_popups --> iris_effects
     iris_popups --> iris_buttons
+    iris_popups --> iris_inputs
     iris_ui --> iris_core
     iris_ui --> iris_effects
     iris_ui --> iris_navigation
@@ -61,6 +62,7 @@ Theme, colors, typography, shapes, motion, icons, overlay host. Package `dev.iri
 | [`IrisText`](iris-core.md#iristext) | Text that resolves its color from `LocalContentColor` and its style from the theme. |
 | [`IrisIcon`](iris-core.md#irisicon) | Vector icon tinted with `tint` (default: current content color). |
 | [`IrisTypography`](iris-core.md#iristypography) | Text styles. |
+| [`MetaballShape`](iris-core.md#metaballshape) | Two bodies side by side that melt into each other: a long pill on the left (a search bar) and a circle on the right (the button that leaves it), as high as the shape is high. |
 | [`OverlayHost`](iris-core.md#overlayhost) | A "portal" layer for dialogs, sheets and popup menus. |
 | [`LocalOverlayHost`](iris-core.md#localoverlayhost) | The `OverlayHost` that popups register with; `null` outside a popup host, where popups are composed in place instead. |
 | [`OverlayHostLayer`](iris-core.md#overlayhostlayer) | Draws everything that popups registered with `host`. |
@@ -101,9 +103,10 @@ Blur backdrop, press, haptics, touch glow, persistent glow, drag physics. Packag
 | [`rememberColorOSHaptics`](iris-effects.md#remembercoloroshaptics) | Creates `AndroidColorOSHaptics` for the current view and remembers it. |
 | [`AndroidColorOSHaptics`](iris-effects.md#androidcoloroshaptics) | `IrisHaptics` on the vibrator of the device. |
 | [`isOplusDevice`](iris-effects.md#isoplusdevice) | True on ColorOS / OxygenOS devices (OPPO, OnePlus, realme), which accept the ColorOS haptic constants. |
-| [`IrisOverscrollFactory`](iris-effects.md#irisoverscrollfactory) | Overscroll of the stock apps instead of the Android stretch: when a list is pulled past its end the content simply translates, and springs back when the finger lets go. |
+| [`IrisOverscrollFactory`](iris-effects.md#irisoverscrollfactory) | Overscroll of the stock apps instead of the Android stretch: when a list is pulled past its end the content simply translates, and returns on a spring when the finger lets go. |
 | [`Modifier.irisClickable`](iris-effects.md#modifieririsclickable) | Click with ColorOS feedback: an optional indication and a haptic event. |
 | [`ProgressiveBlur`](iris-effects.md#progressiveblur) | The blur under a top bar. |
+| [`Modifier.softShadow`](iris-effects.md#modifiersoftshadow) | A soft drop shadow that looks the same on every Android version from 26 on. |
 | [`TouchSpring`](iris-effects.md#touchspring) | A spring described by a `bounce` and a `duration` (the time of one natural oscillation, in seconds). |
 | [`TouchDragAxes`](iris-effects.md#touchdragaxes) | Which axes follow the finger while the element is held. |
 | [`TouchMotionDefaults`](iris-effects.md#touchmotiondefaults) | The constants of the ColorOS 17 touch animation. |
@@ -129,6 +132,7 @@ Bottom nav pill, top bar, large title, segmented tabs, page transitions. Package
 | [`rememberPageStack`](iris-navigation.md#rememberpagestack) | Remembers a `PageStack` that starts with `initial`. |
 | [`IrisPageHost`](iris-navigation.md#irispagehost) | Hosts the pages of a `PageStack` with the ColorOS page transition and the back gesture, measured on the Settings app of a OnePlus 15: |
 | [`IrisScaffold`](iris-navigation.md#irisscaffold) | Page scaffold. |
+| [`TitleCollapse`](iris-navigation.md#titlecollapse) | How the large title hands over to the small one in the top bar while the page scrolls. |
 | [`LargeTitleScope`](iris-navigation.md#largetitlescope) | Gives pages a `LargeTitle` to place as the first item of their scrolling content. |
 | [`IrisLargeTitleScaffold`](iris-navigation.md#irislargetitlescaffold) | Collapsing large title. |
 | [`LazyListState.titleScrollOffset`](iris-navigation.md#lazyliststatetitlescrolloffset) | Scroll offset (px) for a lazy list, for `IrisLargeTitleScaffold`. |
@@ -149,6 +153,7 @@ Primary, secondary, icon, round plus, text. Package `dev.irisui.buttons`.
 | [`IrisIconButton`](iris-buttons.md#irisiconbutton) | Round icon button (the round buttons of the top bar included). |
 | [`IrisRoundPlusButton`](iris-buttons.md#irisroundplusbutton) | The big round "+" button. |
 | [`IrisTextButton`](iris-buttons.md#iristextbutton) | Text-only action in the accent color. |
+| [`IrisFab`](iris-buttons.md#irisfab) | The floating action button: an accent pill with the colored glow underneath, which shrinks while held and follows a dragging finger like every ColorOS button. |
 
 ## [iris-inputs](iris-inputs.md)
 
@@ -158,6 +163,8 @@ Switch, text field, search bar, checkbox, slider. Package `dev.irisui.inputs`.
 | --- | --- |
 | [`IrisCheckbox`](iris-inputs.md#irischeckbox) | Rounded-square checkbox, 18 dp inside a 30 dp touch area, as in the selection mode of the stock apps: a 1.7 dp ring in the faint label color turns into an accent filled square with a white check that draws itself. |
 | [`IrisRadioButton`](iris-inputs.md#irisradiobutton) | Radio button: 20 dp. |
+| [`IrisMessageInputBar`](iris-inputs.md#irismessageinputbar) | The bar of a chat screen: a glass field that grows with what is typed (up to `maxLines`, then it scrolls), an optional `leading` slot in front of it (an attach button) and a round send button that appears as soon as there is something to send. |
+| [`IrisMusicProgress`](iris-inputs.md#irismusicprogress) | Progress bar of a player. |
 | [`IrisNumberPicker`](iris-inputs.md#irisnumberpicker) | Wheel for numbers (hours, minutes, durations), three rows high: the centered value in the label color at 22 sp, the neighbours at 17 sp and 30 % brightness, as in the Clock sheets. |
 | [`IrisProgressBar`](iris-inputs.md#irisprogressbar) | Horizontal progress bar, measured on the storage card of the Files app: 8 dp high, fully rounded track in the same tone as the empty part of a slider, the accent fill ends in a straight edge. |
 | [`IrisProgressBar`](iris-inputs.md#irisprogressbar-1) | Progress bar that does not know how far it is: a quarter of the bar sweeps back and forth. |
@@ -195,9 +202,16 @@ Dialog, bottom sheet, popup menu. Package `dev.irisui.popups`.
 | [`IrisBottomSheet`](iris-popups.md#irisbottomsheet) | Bottom sheet. |
 | [`IrisDialog`](iris-popups.md#irisdialog) | Confirmation dialog. |
 | [`IrisDialogContainer`](iris-popups.md#irisdialogcontainer) | Dialog shell without any content, for fully custom dialogs. |
+| [`IrisSingleChoiceDialog`](iris-popups.md#irissinglechoicedialog) | Dialog with a list of options of which exactly one is chosen. |
+| [`IrisLoadingDialog`](iris-popups.md#irisloadingdialog) | A dialog that only says that something is going on: a turning ring and a `message`. |
+| [`IrisInputDialog`](iris-popups.md#irisinputdialog) | Dialog with one line of text to type: `title`, an optional `message`, and an underlined field that takes the focus (and with it the keyboard) as soon as the dialog is there. |
+| [`ToolbarAction`](iris-popups.md#toolbaraction) | One action of an `IrisFloatingToolbar`. |
+| [`IrisFloatingToolbar`](iris-popups.md#irisfloatingtoolbar) | A floating glass pill with actions side by side, for what can be done with a selection (share, move, delete ...): each action is an icon with its label. |
 | [`IrisPopupHost`](iris-popups.md#irispopuphost) | Wrap the whole app (or one screen) in this host. |
 | [`IrisPopupMenuBox`](iris-popups.md#irispopupmenubox) | Anchors a popup menu to `anchor`. |
 | [`IrisMenuItem`](iris-popups.md#irismenuitem) | One row of a popup menu: 40 dp high, text 20 dp from the panel edge (15 sp). |
+| [`IrisMenuSubmenu`](iris-popups.md#irismenusubmenu) | A row that opens a submenu: the rows of `content` replace the rows of the menu (under a back row with `text`) and the card changes size to fit them. |
+| [`IrisMenuHeader`](iris-popups.md#irismenuheader) | A small grey line of text above rows, for a hint or the name of a group. |
 | [`IrisMenuDivider`](iris-popups.md#irismenudivider) | Divider between groups of rows: the same hairline as the dividers of lists and menus (`IrisTheme` divider colour, one device pixel high), inset by the 20 dp side padding of the rows. |
 
 ## [iris-ui](iris-ui.md)

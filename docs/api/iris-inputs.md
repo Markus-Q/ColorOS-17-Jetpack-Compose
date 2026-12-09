@@ -41,6 +41,59 @@ fun IrisRadioButton(
 
 <sub>Source: [Checkbox.kt:106](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/Checkbox.kt#L106)</sub>
 
+## MessageInputBar.kt
+
+### IrisMessageInputBar
+
+The bar of a chat screen: a glass field that grows with what is typed (up to `maxLines`, then it scrolls), an optional
+`leading` slot in front of it (an attach button) and a round send button that appears as soon as there is something to
+send. `onSend` is called with the current `value`; clearing the field afterwards is up to you.
+
+```kotlin
+@Composable
+fun IrisMessageInputBar(
+    value: String,
+    onValueChange: (String) -> Unit,
+    onSend: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "Message",
+    enabled: Boolean = true,
+    maxLines: Int = 5,
+    leading: (@Composable () -> Unit)? = null,
+    backdrop: Backdrop? = LocalBackdrop.current,
+)
+```
+
+<sub>Source: [MessageInputBar.kt:42](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/MessageInputBar.kt#L42)</sub>
+
+## MusicProgress.kt
+
+### IrisMusicProgress
+
+Progress bar of a player. The bar swells while it is touched, a tap slides it to the spot, a drag follows the finger (with a tick
+every 5 %), and while `playing` a conic light circles around its head. It uses nothing newer than Android 8: the light is a
+rotating sweep gradient that a soft round mask cuts out, drawn on the canvas.
+
+`progress` is the played part (0..1), `onSeek` is called with the wanted position while the user touches the bar,
+`onSeekFinished` when the finger is lifted. The texts under the bar are optional; give them in the form you want ("1:24", "-2:11").
+
+```kotlin
+@Composable
+fun IrisMusicProgress(
+    progress: Float,
+    onSeek: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    onSeekFinished: () -> Unit = {},
+    playing: Boolean = true,
+    enabled: Boolean = true,
+    elapsed: String? = null,
+    remaining: String? = null,
+    color: Color = IrisTheme.colors.accent,
+)
+```
+
+<sub>Source: [MusicProgress.kt:62](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/MusicProgress.kt#L62)</sub>
+
 ## NumberPicker.kt
 
 ### IrisNumberPicker
@@ -193,6 +246,10 @@ when it overshoots. The thumb can also be dragged: it follows the finger one to 
 haptic) when it crosses the middle, and on release it springs to the end of the current state. The track lightens by
 the press overlay while held and cross-fades from grey to the accent color together with the trailing edge.
 
+While `loading` the switch waits for a result you are fetching (a setting that has to be saved first): the thumb
+shrinks away, a turning ring takes its place, and the switch ignores touches until `loading` is false again. The state
+stays `checked`; you decide when it changes.
+
 ```kotlin
 @Composable
 fun IrisSwitch(
@@ -200,10 +257,11 @@ fun IrisSwitch(
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    loading: Boolean = false,
 )
 ```
 
-<sub>Source: [Switch.kt:67](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/Switch.kt#L67)</sub>
+<sub>Source: [Switch.kt:84](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/Switch.kt#L84)</sub>
 
 ## TextFields.kt
 

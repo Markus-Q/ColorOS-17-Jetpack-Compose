@@ -131,6 +131,7 @@ object IrisIcons {
     // Back arrow with a long shaft, as in the ColorOS toolbar (ink 20 x 16 dp inside the 24 dp box).
     val Back: ImageVector
     val ChevronRight: ImageVector
+    val ArrowUp: ImageVector
     val Plus: ImageVector
     val Close: ImageVector
     val Check: ImageVector
@@ -212,9 +213,9 @@ class IrisMotion(
     val soft: FiniteAnimationSpec<Float> = spring(dampingRatio = 0.86f, stiffness = 380f),
     /** Playful return after a drag. */
     val bouncy: FiniteAnimationSpec<Float> = spring(dampingRatio = 0.55f, stiffness = 260f),
-    /** Page push: a spring with damping 0.8 and response 0.33 s, fitted to the Settings page push (rms 0.6 %). */
-    val pageDamping: Float = 0.8f,
-    val pageResponseSeconds: Float = 0.33f,
+    /** Page push: critically damped, so the page lands without any bounce (ColorOS has none); response 0.28 s. */
+    val pageDamping: Float = 1.0f,
+    val pageResponseSeconds: Float = 0.28f,
     /** Page pop: critically damped with a response of 0.35 s (fitted to the Settings back transition, rms 0.3 %). */
     val pagePopDamping: Float = 1.0f,
     val pagePopResponseSeconds: Float = 0.35f,
@@ -471,6 +472,25 @@ class IrisTypography(
 ```
 
 <sub>Source: [IrisTypography.kt:33](../../iris-core/src/main/kotlin/dev/irisui/core/IrisTypography.kt#L33)</sub>
+
+## MetaballShape.kt
+
+### MetaballShape
+
+Two bodies side by side that melt into each other: a long pill on the left (a search bar) and a circle on the right (the
+button that leaves it), as high as the shape is high. `gap` is the free space between them: at 0 they are one pill; as it
+grows the pill pinches in at the join and a neck stretches between the two bodies; at `reach` the neck tears and they are
+two separate shapes. The neck is the rolling-ball fillet of the two ends (a circular arc that touches both bodies
+smoothly), so it has no corner anywhere and the waist narrows evenly to nothing.
+
+The shape is laid out left to right; the circle always sits at the right edge of the area, the pill shrinks to make room.
+
+```kotlin
+@Immutable
+class MetaballShape(private val gap: Dp, private val reach: Dp = 24.dp) : Shape
+```
+
+<sub>Source: [MetaballShape.kt:30](../../iris-core/src/main/kotlin/dev/irisui/core/MetaballShape.kt#L30)</sub>
 
 ## Overlay.kt
 

@@ -350,6 +350,7 @@ enum class IrisHaptic {
     Tick,
     SliderStep,
     Selection,
+    Edge,
     Confirm,
     Reject,
     ToggleOn,
@@ -387,7 +388,7 @@ object IrisHapticConstants {
 }
 ```
 
-<sub>Source: [Haptics.kt:53](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L53)</sub>
+<sub>Source: [Haptics.kt:56](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L56)</sub>
 
 ### HapticSource
 
@@ -401,7 +402,7 @@ enum class HapticSource {
 }
 ```
 
-<sub>Source: [Haptics.kt:67](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L67)</sub>
+<sub>Source: [Haptics.kt:70](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L70)</sub>
 
 ### IrisHaptics
 
@@ -416,7 +417,7 @@ interface IrisHaptics {
 }
 ```
 
-<sub>Source: [Haptics.kt:85](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L85)</sub>
+<sub>Source: [Haptics.kt:88](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L88)</sub>
 
 ### NoOpHaptics
 
@@ -426,7 +427,7 @@ Haptics that do nothing: the default outside `IrisApp`, and what previews and te
 object NoOpHaptics : IrisHaptics
 ```
 
-<sub>Source: [Haptics.kt:92](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L92)</sub>
+<sub>Source: [Haptics.kt:95](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L95)</sub>
 
 ### LocalColorOSHaptics
 
@@ -436,7 +437,7 @@ The haptics the components fire their events through: `NoOpHaptics` unless `Iris
 val LocalColorOSHaptics
 ```
 
-<sub>Source: [Haptics.kt:101](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L101)</sub>
+<sub>Source: [Haptics.kt:104](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L104)</sub>
 
 ### rememberColorOSHaptics
 
@@ -448,7 +449,7 @@ Creates `AndroidColorOSHaptics` for the current view and remembers it. `IrisApp`
 fun rememberColorOSHaptics(): IrisHaptics
 ```
 
-<sub>Source: [Haptics.kt:108](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L108)</sub>
+<sub>Source: [Haptics.kt:111](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L111)</sub>
 
 ### AndroidColorOSHaptics
 
@@ -464,7 +465,7 @@ class AndroidColorOSHaptics(
 ) : IrisHaptics
 ```
 
-<sub>Source: [Haptics.kt:120](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L120)</sub>
+<sub>Source: [Haptics.kt:123](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L123)</sub>
 
 ### isOplusDevice
 
@@ -474,28 +475,43 @@ True on ColorOS / OxygenOS devices (OPPO, OnePlus, realme), which accept the Col
 fun isOplusDevice(): Boolean
 ```
 
-<sub>Source: [Haptics.kt:222](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L222)</sub>
+<sub>Source: [Haptics.kt:225](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L225)</sub>
 
 ## Overscroll.kt
 
 ### IrisOverscrollFactory
 
 Overscroll of the stock apps instead of the Android stretch: when a list is pulled past its end the content simply
-translates, and springs back when the finger lets go. Measured on Settings by recording the screen:
+translates, and returns on a spring when the finger lets go. Measured on Settings by recording the screen:
 
  * the content follows 24 % of a slow pull (0.5 px per ms at 480 dpi) and up to 34 % of a fast one, the offset stays
    where it is while the finger rests,
- * after the release it returns on an ease-out of about 0.7 s (cubic-bezier 0.2, 0.62, 0.17, 1.05); a fling that hits the
-   end throws the content out by up to about 280 px first, and the same curve brings it back.
+ * after the release it returns in about 0.6 s with a long, soft tail; a fling that hits the end throws the content out
+   by up to about 280 px within 60 ms and the same return brings it back.
+
+**One physical model for all of it.** Every movement after the finger has gone is a damped spring toward the resting
+place, `x'' = -k x - c x'`, with `k = 260` and `c = 35.5` (slightly overdamped, so it never swings past the edge). Its
+return curve lies within 2 % of the measured one, and its response to an initial speed has its peak after 60 ms like the
+measured throw. The spring is evaluated in closed form from the frame time, so a late frame lands where it should instead
+of slowing the motion down, and the motion never depends on how long the previous frames took.
+
+ * **Release.** The spring starts at the current offset with the speed the content has at that moment (the speed of the
+   finger times the share of it that reaches the content), so there is no kink where the finger lets go.
+ * **Fling into the end.** What the list could not use of a fling is the starting speed of the spring, which therefore
+   throws the content out and brings it back in one continuous curve (an earlier version pushed the content out with a
+   separate animation first, which showed as a jump).
+ * **A finger on the content** freezes whatever is running right where it is and drags on from there.
 
 What the effect promises (the contract of `OverscrollEffect`):
 
  * It only ever reacts to what the list could *not* take. A fling that runs out on its own in the middle of a list
    leaves nothing, so nothing bounces; `performFling` answers with the velocity the list *used*, and the bounce is built
-   from the rest (an earlier version read it the other way round and threw the content out after every fling).
- * A finger on the content always wins: it stops a spring-back where it is and drags on from there.
- * The spring-back can never leave the content displaced, not even when the scope that runs it is torn down.
+   from the rest.
+ * The spring-back can never leave the content displaced, not even when the node is removed while it runs.
  * `performScroll` and `performFling` are each called exactly once per event, so nested scrolling parents keep working.
+
+ColorOS gives a short tick when a fling hits the end and when a pulled-out list is let go; the effect fires the same
+through the haptics of the app (`LocalColorOSHaptics`, silent where none are provided).
 
 Provide it for a whole app with `CompositionLocalProvider(LocalOverscrollFactory provides IrisOverscrollFactory)`
 (`IrisApp` does).
@@ -504,7 +520,7 @@ Provide it for a whole app with `CompositionLocalProvider(LocalOverscrollFactory
 object IrisOverscrollFactory : OverscrollFactory
 ```
 
-<sub>Source: [Overscroll.kt:52](../../iris-effects/src/main/kotlin/dev/irisui/effects/Overscroll.kt#L52)</sub>
+<sub>Source: [Overscroll.kt:71](../../iris-effects/src/main/kotlin/dev/irisui/effects/Overscroll.kt#L71)</sub>
 
 ## PressEffects.kt
 
@@ -558,6 +574,34 @@ fun ProgressiveBlur(
 ```
 
 <sub>Source: [ProgressiveBlur.kt:31](../../iris-effects/src/main/kotlin/dev/irisui/effects/ProgressiveBlur.kt#L31)</sub>
+
+## SoftShadow.kt
+
+### Modifier.softShadow
+
+A soft drop shadow that looks the same on every Android version from 26 on. It needs no shader, no blur effect and no
+system elevation: the shadow is the outline of `shape` drawn again and again, each time a little bigger and a little
+fainter, so that the layers add up to a smooth fall-off (`blur` wide) from the edge of the element outwards.
+
+The shadow sits behind the element. With `cutOut` (the default) the area under the element is left free, so that the
+shadow does not darken a translucent surface such as glass; turn it off for opaque elements to save the clip.
+Give the parent some room and do not clip it, the shadow is drawn outside the bounds.
+
+It follows any `Shape`, also the pill and the metaball shape: corners get round, thin necks keep their width.
+
+```kotlin
+fun Modifier.softShadow(
+    shape: Shape,
+    blur: Dp = 20.dp,
+    color: Color = Color.Black.copy(alpha = 0.22f),
+    offsetY: Dp = 6.dp,
+    offsetX: Dp = 0.dp,
+    spread: Dp = 0.dp,
+    cutOut: Boolean = true,
+): Modifier
+```
+
+<sub>Source: [SoftShadow.kt:34](../../iris-effects/src/main/kotlin/dev/irisui/effects/SoftShadow.kt#L34)</sub>
 
 ## TouchMotion.kt
 

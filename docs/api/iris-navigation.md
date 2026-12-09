@@ -180,7 +180,8 @@ fun <T : Any> rememberPageStack(initial: T): PageStack<T>
 Hosts the pages of a `PageStack` with the ColorOS page transition and the back gesture, measured on the Settings app
 of a OnePlus 15:
 
- * **Push:** the new page slides in from the right on a spring (damping 0.8, response 0.33 s) while the page below
+ * **Push:** the new page slides in from the right on a critically damped spring (response 0.28 s, no overshoot, so the
+   page does not bounce when it lands) while the page below
    drifts 30 % of the screen width to the left on the same progress and is darkened by a black scrim that ramps up to
    50 % within 185 ms.
  * **Pop:** the same motion backwards, but the spring is critically damped (response 0.35 s) and the scrim fades out
@@ -208,7 +209,7 @@ fun <T : Any> IrisPageHost(
 )
 ```
 
-<sub>Source: [PageTransitions.kt:129](../../iris-navigation/src/main/kotlin/dev/irisui/navigation/PageTransitions.kt#L129)</sub>
+<sub>Source: [PageTransitions.kt:130](../../iris-navigation/src/main/kotlin/dev/irisui/navigation/PageTransitions.kt#L130)</sub>
 
 ## Scaffold.kt
 
@@ -235,7 +236,20 @@ fun IrisScaffold(
 )
 ```
 
-<sub>Source: [Scaffold.kt:55](../../iris-navigation/src/main/kotlin/dev/irisui/navigation/Scaffold.kt#L55)</sub>
+<sub>Source: [Scaffold.kt:56](../../iris-navigation/src/main/kotlin/dev/irisui/navigation/Scaffold.kt#L56)</sub>
+
+### TitleCollapse
+
+How the large title hands over to the small one in the top bar while the page scrolls.
+
+```kotlin
+enum class TitleCollapse {
+    Fade,
+    Arc,
+}
+```
+
+<sub>Source: [Scaffold.kt:128](../../iris-navigation/src/main/kotlin/dev/irisui/navigation/Scaffold.kt#L128)</sub>
 
 ### LargeTitleScope
 
@@ -246,6 +260,7 @@ Gives pages a `LargeTitle` to place as the first item of their scrolling content
 class LargeTitleScope internal constructor(
     private val title: String,
     private val subtitle: String?,
+    private val collapse: TitleCollapse = TitleCollapse.Fade,
     private val scrollOffset: () -> Float = { 0f },
 ) {
     // The expanded title: 32 sp, 16 dp from the screen edge, with an optional 14 sp subtitle.
@@ -253,7 +268,7 @@ class LargeTitleScope internal constructor(
 }
 ```
 
-<sub>Source: [Scaffold.kt:128](../../iris-navigation/src/main/kotlin/dev/irisui/navigation/Scaffold.kt#L128)</sub>
+<sub>Source: [Scaffold.kt:159](../../iris-navigation/src/main/kotlin/dev/irisui/navigation/Scaffold.kt#L159)</sub>
 
 ### IrisLargeTitleScaffold
 
@@ -273,11 +288,12 @@ fun IrisLargeTitleScaffold(
     bottomBar: (@Composable () -> Unit)? = null,
     floatingActionButton: (@Composable () -> Unit)? = null,
     fabAbovePill: Boolean = false,
+    titleCollapse: TitleCollapse = TitleCollapse.Fade,
     content: @Composable LargeTitleScope.(PaddingValues) -> Unit,
 )
 ```
 
-<sub>Source: [Scaffold.kt:192](../../iris-navigation/src/main/kotlin/dev/irisui/navigation/Scaffold.kt#L192)</sub>
+<sub>Source: [Scaffold.kt:257](../../iris-navigation/src/main/kotlin/dev/irisui/navigation/Scaffold.kt#L257)</sub>
 
 ### LazyListState.titleScrollOffset
 
@@ -287,7 +303,7 @@ Scroll offset (px) for a lazy list, for `IrisLargeTitleScaffold`.
 fun LazyListState.titleScrollOffset(): () -> Float
 ```
 
-<sub>Source: [Scaffold.kt:229](../../iris-navigation/src/main/kotlin/dev/irisui/navigation/Scaffold.kt#L229)</sub>
+<sub>Source: [Scaffold.kt:303](../../iris-navigation/src/main/kotlin/dev/irisui/navigation/Scaffold.kt#L303)</sub>
 
 ## SegmentedTabs.kt
 

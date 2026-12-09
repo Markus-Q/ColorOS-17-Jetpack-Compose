@@ -120,3 +120,27 @@ fun IrisTextButton(
 
 <sub>Source: [Buttons.kt:242](../../iris-buttons/src/main/kotlin/dev/irisui/buttons/Buttons.kt#L242)</sub>
 
+## Fab.kt
+
+### IrisFab
+
+The floating action button: an accent pill with the colored glow underneath, which shrinks while held and follows a
+dragging finger like every ColorOS button. With a `label` it is an extended button (icon and text); set `expanded` to
+false, for example while a list scrolls down, and it folds into the round button, and unfolds again with true. Without a
+label it is always round, like `IrisRoundPlusButton`.
+
+```kotlin
+@Composable
+fun IrisFab(
+    onClick: () -> Unit,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    label: String? = null,
+    expanded: Boolean = true,
+    color: Color = IrisTheme.colors.accent,
+    contentDescription: String? = label,
+)
+```
+
+<sub>Source: [Fab.kt:40](../../iris-buttons/src/main/kotlin/dev/irisui/buttons/Fab.kt#L40)</sub>
+

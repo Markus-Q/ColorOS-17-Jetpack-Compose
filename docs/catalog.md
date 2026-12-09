@@ -24,7 +24,7 @@ Add `--ez light true` for the light theme and `--ez touches true` for a circle u
 <td valign="top" align="center"><a href="media/catalog/light/TopBar.png"><img src="media/catalog/light/TopBar.png" width="150" alt="Top bar, light"></a><br><sub>light</sub></td>
 </tr>
 <tr>
-<td valign="top" width="34%"><a id="largetitle"></a><b>Collapsing large title</b><br>A large title that collapses into the top bar while the list scrolls under it<br><sub>Uses <a href="api/iris-navigation.md#irislargetitlescaffold"><code>IrisLargeTitleScaffold</code></a>, <a href="api/iris-navigation.md#lazyliststatetitlescrolloffset"><code>LazyListState.titleScrollOffset</code></a>, <a href="api/iris-navigation.md#irisbackbutton"><code>IrisBackButton</code></a>, <a href="api/iris-buttons.md#irisiconbutton"><code>IrisIconButton</code></a></sub><br><sub><code>--es destination LargeTitle</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/NavigationDemos.kt">source</a></sub><br><img src="media/large-title.gif" width="200" alt="Collapsing large title in motion"></td>
+<td valign="top" width="34%"><a id="largetitle"></a><b>Collapsing large title</b><br>A large title that collapses into the top bar while the list scrolls under it<br><sub>Uses <a href="api/iris-navigation.md#irislargetitlescaffold"><code>IrisLargeTitleScaffold</code></a>, <a href="api/iris-navigation.md#lazyliststatetitlescrolloffset"><code>LazyListState.titleScrollOffset</code></a>, <a href="api/iris-navigation.md#irisbackbutton"><code>IrisBackButton</code></a>, <a href="api/iris-buttons.md#irisiconbutton"><code>IrisIconButton</code></a>, <a href="api/iris-navigation.md#titlecollapse"><code>TitleCollapse</code></a>, <a href="api/iris-navigation.md#irissegmentedtabs"><code>IrisSegmentedTabs</code></a></sub><br><sub><code>--es destination LargeTitle</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/NavigationDemos.kt">source</a></sub><br><img src="media/large-title.gif" width="200" alt="Collapsing large title in motion"></td>
 <td valign="top" align="center"><a href="media/catalog/dark/LargeTitle.png"><img src="media/catalog/dark/LargeTitle.png" width="150" alt="Collapsing large title, dark"></a><br><sub>dark</sub></td>
 <td valign="top" align="center"><a href="media/catalog/light/LargeTitle.png"><img src="media/catalog/light/LargeTitle.png" width="150" alt="Collapsing large title, light"></a><br><sub>light</sub></td>
 </tr>
@@ -37,6 +37,11 @@ Add `--ez light true` for the light theme and `--ez touches true` for a circle u
 <td valign="top" width="34%"><a id="pagetransitions"></a><b>Page transitions</b><br>Every screen in this catalog uses them<br><sub>Uses <a href="api/iris-buttons.md#irisprimarybutton"><code>IrisPrimaryButton</code></a></sub><br><sub><code>--es destination PageTransitions</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/NavigationDemos.kt">source</a></sub><br><img src="media/page-back-swipe.gif" width="200" alt="Page transitions in motion"></td>
 <td valign="top" align="center"><a href="media/catalog/dark/PageTransitions.png"><img src="media/catalog/dark/PageTransitions.png" width="150" alt="Page transitions, dark"></a><br><sub>dark</sub></td>
 <td valign="top" align="center"><a href="media/catalog/light/PageTransitions.png"><img src="media/catalog/light/PageTransitions.png" width="150" alt="Page transitions, light"></a><br><sub>light</sub></td>
+</tr>
+<tr>
+<td valign="top" width="34%"><a id="floatingtoolbar"></a><b>Floating toolbar</b><br>Actions side by side, the rest under More<br><sub>Uses <a href="api/iris-popups.md#toolbaraction"><code>ToolbarAction</code></a>, <a href="api/iris-navigation.md#irislargetitlescaffold"><code>IrisLargeTitleScaffold</code></a>, <a href="api/iris-navigation.md#lazyliststatetitlescrolloffset"><code>LazyListState.titleScrollOffset</code></a>, <a href="api/iris-navigation.md#irisbackbutton"><code>IrisBackButton</code></a>, <a href="api/iris-popups.md#irisfloatingtoolbar"><code>IrisFloatingToolbar</code></a>, <a href="api/iris-inputs.md#irisswitch"><code>IrisSwitch</code></a></sub><br><sub><code>--es destination FloatingToolbar</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/ComponentDemos.kt">source</a></sub></td>
+<td valign="top" align="center"></td>
+<td valign="top" align="center"></td>
 </tr>
 </table>
 
@@ -62,6 +67,11 @@ Add `--ez light true` for the light theme and `--ez touches true` for a circle u
 <td valign="top" width="34%"><a id="roundplusbutton"></a><b>Round plus button</b><br>Press and hold: it shrinks. Drag: it stretches<br><sub>Uses <a href="api/iris-buttons.md#irisroundplusbutton"><code>IrisRoundPlusButton</code></a></sub><br><sub><code>--es destination RoundPlusButton</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/ButtonsDemos.kt">source</a></sub><br><img src="media/round-plus-button.gif" width="200" alt="Round plus button in motion"></td>
 <td valign="top" align="center"><a href="media/catalog/dark/RoundPlusButton.png"><img src="media/catalog/dark/RoundPlusButton.png" width="150" alt="Round plus button, dark"></a><br><sub>dark</sub></td>
 <td valign="top" align="center"><a href="media/catalog/light/RoundPlusButton.png"><img src="media/catalog/light/RoundPlusButton.png" width="150" alt="Round plus button, light"></a><br><sub>light</sub></td>
+</tr>
+<tr>
+<td valign="top" width="34%"><a id="fab"></a><b>Floating action button</b><br>Folds into a circle when the list scrolls<br><sub>Uses <a href="api/iris-navigation.md#irislargetitlescaffold"><code>IrisLargeTitleScaffold</code></a>, <a href="api/iris-navigation.md#lazyliststatetitlescrolloffset"><code>LazyListState.titleScrollOffset</code></a>, <a href="api/iris-navigation.md#irisbackbutton"><code>IrisBackButton</code></a>, <a href="api/iris-buttons.md#irisfab"><code>IrisFab</code></a>, <a href="api/iris-content.md#irissectionheader"><code>IrisSectionHeader</code></a></sub><br><sub><code>--es destination Fab</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/ComponentDemos.kt">source</a></sub></td>
+<td valign="top" align="center"></td>
+<td valign="top" align="center"></td>
 </tr>
 <tr>
 <td valign="top" width="34%"><a id="textbutton"></a><b>Text button</b><br>Accent text, lights up while pressed<br><sub>Uses <a href="api/iris-buttons.md#iristextbutton"><code>IrisTextButton</code></a></sub><br><sub><code>--es destination TextButton</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/ButtonsDemos.kt">source</a></sub><br><img src="media/text-button.gif" width="200" alt="Text button in motion"></td>
@@ -102,6 +112,16 @@ Add `--ez light true` for the light theme and `--ez touches true` for a circle u
 <td valign="top" width="34%"><a id="progress"></a><b>Progress</b><br>Bar, ring and spinner of the stock apps<br><sub>Uses <a href="api/iris-inputs.md#irisprogressbar"><code>IrisProgressBar</code></a>, <a href="api/iris-inputs.md#irisslider"><code>IrisSlider</code></a>, <a href="api/iris-inputs.md#iriscircularprogress"><code>IrisCircularProgress</code></a>, <a href="api/iris-inputs.md#irisloadingspinner"><code>IrisLoadingSpinner</code></a></sub><br><sub><code>--es destination Progress</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/InputsDemos.kt">source</a></sub><br><img src="media/progress.gif" width="200" alt="Progress in motion"></td>
 <td valign="top" align="center"><a href="media/catalog/dark/Progress.png"><img src="media/catalog/dark/Progress.png" width="150" alt="Progress, dark"></a><br><sub>dark</sub></td>
 <td valign="top" align="center"><a href="media/catalog/light/Progress.png"><img src="media/catalog/light/Progress.png" width="150" alt="Progress, light"></a><br><sub>light</sub></td>
+</tr>
+<tr>
+<td valign="top" width="34%"><a id="messageinput"></a><b>Message input bar</b><br>Grows with the text, the send button appears when there is something to send<br><sub>Uses <a href="api/iris-navigation.md#irislargetitlescaffold"><code>IrisLargeTitleScaffold</code></a>, <a href="api/iris-navigation.md#lazyliststatetitlescrolloffset"><code>LazyListState.titleScrollOffset</code></a>, <a href="api/iris-navigation.md#irisbackbutton"><code>IrisBackButton</code></a>, <a href="api/iris-inputs.md#irismessageinputbar"><code>IrisMessageInputBar</code></a>, <a href="api/iris-buttons.md#irisiconbutton"><code>IrisIconButton</code></a>, <a href="api/iris-content.md#irissectionheader"><code>IrisSectionHeader</code></a></sub><br><sub><code>--es destination MessageInput</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/ComponentDemos.kt">source</a></sub></td>
+<td valign="top" align="center"></td>
+<td valign="top" align="center"></td>
+</tr>
+<tr>
+<td valign="top" width="34%"><a id="musicprogress"></a><b>Music progress</b><br>A conic light circles around the head of the bar<br><sub>Uses <a href="api/iris-inputs.md#irismusicprogress"><code>IrisMusicProgress</code></a>, <a href="api/iris-inputs.md#irisswitch"><code>IrisSwitch</code></a></sub><br><sub><code>--es destination MusicProgress</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/InputsDemos.kt">source</a></sub></td>
+<td valign="top" align="center"></td>
+<td valign="top" align="center"></td>
 </tr>
 </table>
 
@@ -144,7 +164,7 @@ Add `--ez light true` for the light theme and `--ez touches true` for a circle u
 
 <table>
 <tr>
-<td valign="top" width="34%"><a id="dialog"></a><b>Dialog</b><br>Docked glass card, dimmed page<br><sub>Uses <a href="api/iris-buttons.md#irisprimarybutton"><code>IrisPrimaryButton</code></a>, <a href="api/iris-buttons.md#irissecondarybutton"><code>IrisSecondaryButton</code></a>, <a href="api/iris-popups.md#irisdialog"><code>IrisDialog</code></a>, <a href="api/iris-inputs.md#irisunderlinetextfield"><code>IrisUnderlineTextField</code></a></sub><br><sub><code>--es destination Dialog</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/PopupsDemos.kt">source</a></sub><br><img src="media/dialog.gif" width="200" alt="Dialog in motion"></td>
+<td valign="top" width="34%"><a id="dialog"></a><b>Dialog</b><br>Docked glass card, dimmed page<br><sub>Uses <a href="api/iris-buttons.md#irisprimarybutton"><code>IrisPrimaryButton</code></a>, <a href="api/iris-buttons.md#irissecondarybutton"><code>IrisSecondaryButton</code></a>, <a href="api/iris-popups.md#irissinglechoicedialog"><code>IrisSingleChoiceDialog</code></a>, <a href="api/iris-popups.md#irisloadingdialog"><code>IrisLoadingDialog</code></a>, <a href="api/iris-popups.md#irisinputdialog"><code>IrisInputDialog</code></a>, <a href="api/iris-popups.md#irisdialog"><code>IrisDialog</code></a>, <a href="api/iris-inputs.md#irisunderlinetextfield"><code>IrisUnderlineTextField</code></a></sub><br><sub><code>--es destination Dialog</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/PopupsDemos.kt">source</a></sub><br><img src="media/dialog.gif" width="200" alt="Dialog in motion"></td>
 <td valign="top" align="center"><a href="media/catalog/dark/Dialog.png"><img src="media/catalog/dark/Dialog.png" width="150" alt="Dialog, dark"></a><br><sub>dark</sub></td>
 <td valign="top" align="center"><a href="media/catalog/light/Dialog.png"><img src="media/catalog/light/Dialog.png" width="150" alt="Dialog, light"></a><br><sub>light</sub></td>
 </tr>
@@ -154,7 +174,7 @@ Add `--ez light true` for the light theme and `--ez touches true` for a circle u
 <td valign="top" align="center"><a href="media/catalog/light/BottomSheet.png"><img src="media/catalog/light/BottomSheet.png" width="150" alt="Bottom sheet, light"></a><br><sub>light</sub></td>
 </tr>
 <tr>
-<td valign="top" width="34%"><a id="popupmenu"></a><b>Popup menu</b><br>Scales out of the corner nearest the anchor<br><sub>Uses <a href="api/iris-popups.md#irispopupmenubox"><code>IrisPopupMenuBox</code></a>, <a href="api/iris-popups.md#irismenuitem"><code>IrisMenuItem</code></a>, <a href="api/iris-popups.md#irismenudivider"><code>IrisMenuDivider</code></a>, <a href="api/iris-buttons.md#irissecondarybutton"><code>IrisSecondaryButton</code></a></sub><br><sub><code>--es destination PopupMenu</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/PopupsDemos.kt">source</a></sub><br><img src="media/popup-menu.gif" width="200" alt="Popup menu in motion"></td>
+<td valign="top" width="34%"><a id="popupmenu"></a><b>Popup menu</b><br>Scales out of the corner nearest the anchor<br><sub>Uses <a href="api/iris-popups.md#irispopupmenubox"><code>IrisPopupMenuBox</code></a>, <a href="api/iris-popups.md#irismenuitem"><code>IrisMenuItem</code></a>, <a href="api/iris-popups.md#irismenusubmenu"><code>IrisMenuSubmenu</code></a>, <a href="api/iris-popups.md#irismenudivider"><code>IrisMenuDivider</code></a>, <a href="api/iris-popups.md#irismenuheader"><code>IrisMenuHeader</code></a>, <a href="api/iris-buttons.md#irissecondarybutton"><code>IrisSecondaryButton</code></a></sub><br><sub><code>--es destination PopupMenu</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/PopupsDemos.kt">source</a></sub><br><img src="media/popup-menu.gif" width="200" alt="Popup menu in motion"></td>
 <td valign="top" align="center"><a href="media/catalog/dark/PopupMenu.png"><img src="media/catalog/dark/PopupMenu.png" width="150" alt="Popup menu, dark"></a><br><sub>dark</sub></td>
 <td valign="top" align="center"><a href="media/catalog/light/PopupMenu.png"><img src="media/catalog/light/PopupMenu.png" width="150" alt="Popup menu, light"></a><br><sub>light</sub></td>
 </tr>
@@ -192,6 +212,16 @@ Add `--ez light true` for the light theme and `--ez touches true` for a circle u
 <td valign="top" width="34%"><a id="dragphysics"></a><b>Drag physics</b><br>Hold and drag: elements stretch like rubber<br><sub>Uses <a href="api/iris-effects.md#touchmotionmath"><code>TouchMotionMath</code></a>, <a href="api/iris-effects.md#modifiertouchmotion"><code>Modifier.touchMotion</code></a>, <a href="api/iris-effects.md#modifierphysicsdrag"><code>Modifier.physicsDrag</code></a>, <a href="api/iris-effects.md#reorderablecolumn"><code>ReorderableColumn</code></a>, <a href="api/iris-core.md#irisicon"><code>IrisIcon</code></a></sub><br><sub><code>--es destination DragPhysics</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/EffectsDemos.kt">source</a></sub><br><img src="media/drag-physics.gif" width="200" alt="Drag physics in motion"><br><img src="media/drag-free-reorder.gif" width="200" alt="Drag physics in motion"></td>
 <td valign="top" align="center"><a href="media/catalog/dark/DragPhysics.png"><img src="media/catalog/dark/DragPhysics.png" width="150" alt="Drag physics, dark"></a><br><sub>dark</sub></td>
 <td valign="top" align="center"><a href="media/catalog/light/DragPhysics.png"><img src="media/catalog/light/DragPhysics.png" width="150" alt="Drag physics, light"></a><br><sub>light</sub></td>
+</tr>
+<tr>
+<td valign="top" width="34%"><a id="metaball"></a><b>Metaball</b><br>Two bodies that melt into each other<br><sub>Uses <a href="api/iris-inputs.md#irisslider"><code>IrisSlider</code></a>, <a href="api/iris-core.md#metaballshape"><code>MetaballShape</code></a>, <a href="api/iris-core.md#irisicon"><code>IrisIcon</code></a>, <a href="api/iris-buttons.md#irissecondarybutton"><code>IrisSecondaryButton</code></a></sub><br><sub><code>--es destination Metaball</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/EffectsDemos.kt">source</a></sub></td>
+<td valign="top" align="center"></td>
+<td valign="top" align="center"></td>
+</tr>
+<tr>
+<td valign="top" width="34%"><a id="softshadow"></a><b>Soft shadow</b><br>Layered outlines, no shader, from Android 8 on<br><sub>Uses <a href="api/iris-effects.md#modifiersoftshadow"><code>Modifier.softShadow</code></a>, <a href="api/iris-core.md#metaballshape"><code>MetaballShape</code></a>, <a href="api/iris-inputs.md#irisslider"><code>IrisSlider</code></a></sub><br><sub><code>--es destination SoftShadow</code> · <a href="../catalog/src/main/kotlin/dev/irisui/catalog/demos/EffectsDemos.kt">source</a></sub></td>
+<td valign="top" align="center"></td>
+<td valign="top" align="center"></td>
 </tr>
 </table>
 
