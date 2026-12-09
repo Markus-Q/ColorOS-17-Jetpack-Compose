@@ -32,6 +32,9 @@ enum class IrisHaptic {
 
     /** A selection changed (tab, segment, reorder slot). */
     Selection,
+
+    /** A fling hit the end of a list, or a pulled-out list was let go (the tick of the edge). */
+    Edge,
     Confirm,
     Reject,
     ToggleOn,
@@ -146,7 +149,7 @@ class AndroidColorOSHaptics(
         val constant = when (event) {
             IrisHaptic.Tap, IrisHaptic.ToggleOn, IrisHaptic.ToggleOff, IrisHaptic.Confirm ->
                 IrisHapticConstants.GRANULAR_SHORT_VIBRATE
-            IrisHaptic.Tick, IrisHaptic.Selection -> IrisHapticConstants.EDGE_LIST_VIBRATE
+            IrisHaptic.Tick, IrisHaptic.Selection, IrisHaptic.Edge -> IrisHapticConstants.EDGE_LIST_VIBRATE
             IrisHaptic.SliderStep -> IrisHapticConstants.STEPPING_SHORT_VIBRATE
             else -> return false
         }
@@ -157,7 +160,7 @@ class AndroidColorOSHaptics(
         val sdk = Build.VERSION.SDK_INT
         val constant = when (event) {
             IrisHaptic.Tap -> HapticFeedbackConstants.KEYBOARD_TAP
-            IrisHaptic.Tick, IrisHaptic.SliderStep -> HapticFeedbackConstants.CLOCK_TICK
+            IrisHaptic.Tick, IrisHaptic.SliderStep, IrisHaptic.Edge -> HapticFeedbackConstants.CLOCK_TICK
             IrisHaptic.Selection ->
                 if (sdk >= 34) HapticFeedbackConstants.SEGMENT_FREQUENT_TICK else HapticFeedbackConstants.CLOCK_TICK
             IrisHaptic.Confirm ->
@@ -184,7 +187,7 @@ class AndroidColorOSHaptics(
         if (Build.VERSION.SDK_INT < 29 || !v.hasVibrator()) return false
         val effectId = when (event) {
             IrisHaptic.Tap -> VibrationEffect.EFFECT_TICK
-            IrisHaptic.Tick, IrisHaptic.SliderStep -> VibrationEffect.EFFECT_TICK
+            IrisHaptic.Tick, IrisHaptic.SliderStep, IrisHaptic.Edge -> VibrationEffect.EFFECT_TICK
             IrisHaptic.Selection -> VibrationEffect.EFFECT_TICK
             IrisHaptic.Confirm -> VibrationEffect.EFFECT_CLICK
             IrisHaptic.Reject -> VibrationEffect.EFFECT_DOUBLE_CLICK

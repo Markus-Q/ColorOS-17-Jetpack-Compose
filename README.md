@@ -198,7 +198,7 @@ Destination names are the entries of `CatalogDestination` (for example `BottomNa
 | Popup menu | glass (blur sigma 26.7 px, Luminosity + Overlay layers, 13 over black), 168 dp minimum width, 40 dp rows, 23 dp corners, rim and edge light |
 | Dialog | docked bottom, 16 dp margin, glass (blur sigma 33 px, 35 over black), two pill buttons |
 | Sheet | glass (blur sigma 67 px, 21 over black), 32 dp top corners |
-| Page transition | push: damping 0.8 / response 0.33 s, pop: critically damped 0.35 s, page below drifts 30 % and gets a 50 % black scrim over 185 ms, like Settings |
+| Page transition | push: critically damped 0.28 s (no bounce), pop: critically damped 0.35 s, page below drifts 30 % and gets a 50 % black scrim over 185 ms, like Settings |
 
 ## How close is it to the real thing
 

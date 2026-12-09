@@ -107,7 +107,8 @@ private val GestureCorners = SmoothRoundedCornerShape(42.dp, 0.dp, 0.dp, 42.dp, 
  * Hosts the pages of a [PageStack] with the ColorOS page transition and the back gesture, measured on the Settings app
  * of a OnePlus 15:
  *
- *  * **Push:** the new page slides in from the right on a spring (damping 0.8, response 0.33 s) while the page below
+ *  * **Push:** the new page slides in from the right on a critically damped spring (response 0.28 s, no overshoot, so the
+ *    page does not bounce when it lands) while the page below
  *    drifts 30 % of the screen width to the left on the same progress and is darkened by a black scrim that ramps up to
  *    50 % within 185 ms.
  *  * **Pop:** the same motion backwards, but the spring is critically damped (response 0.35 s) and the scrim fades out
@@ -223,10 +224,11 @@ private fun <T : Any> PageLayer(
         Modifier
             .fillMaxSize()
             .graphicsLayer {
-                var x = (1f - entry.enter.value) * size.width
+                // A page never goes past its resting place, whatever the spring does (a push has no bounce in ColorOS).
+                var x = (1f - entry.enter.value.coerceIn(0f, 1f)) * size.width
                 if (cover != null) {
                     val parallax = if (cover.viaGesture) GesturePageParallax else motion.pageParallax
-                    x -= parallax * size.width * cover.enter.value
+                    x -= parallax * size.width * cover.enter.value.coerceIn(0f, 1f)
                 }
                 translationX = x
                 if (entry.viaGesture && entry.enter.value < 1f) {

@@ -1,0 +1,25 @@
+name: Build check
+
+# Compiles the whole kit and the catalog app (debug build, nothing is published). Runs on every push to a branch other than
+# main, and from the Actions tab ("Run workflow").
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Compile
+        run: bash ./gradlew --no-daemon :catalog:assembleDebug

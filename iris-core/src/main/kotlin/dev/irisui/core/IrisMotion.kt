@@ -27,9 +27,9 @@ class IrisMotion(
     val soft: FiniteAnimationSpec<Float> = spring(dampingRatio = 0.86f, stiffness = 380f),
     /** Playful return after a drag. */
     val bouncy: FiniteAnimationSpec<Float> = spring(dampingRatio = 0.55f, stiffness = 260f),
-    /** Page push: a spring with damping 0.8 and response 0.33 s, fitted to the Settings page push (rms 0.6 %). */
-    val pageDamping: Float = 0.8f,
-    val pageResponseSeconds: Float = 0.33f,
+    /** Page push: critically damped, so the page lands without any bounce (ColorOS has none); response 0.28 s. */
+    val pageDamping: Float = 1.0f,
+    val pageResponseSeconds: Float = 0.28f,
     /** Page pop: critically damped with a response of 0.35 s (fitted to the Settings back transition, rms 0.3 %). */
     val pagePopDamping: Float = 1.0f,
     val pagePopResponseSeconds: Float = 0.35f,

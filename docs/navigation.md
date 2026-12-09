@@ -129,7 +129,7 @@ IrisApp {
 
 | | |
 | --- | --- |
-| Push | The new page slides in from the right on a spring (damping 0.8, response 0.33 s) while the page below drifts 30 % of the width to the left and is darkened by a scrim that ramps up to 50 % within 185 ms |
+| Push | The new page slides in from the right on a critically damped spring (response 0.28 s, no bounce) while the page below drifts 30 % of the width to the left and is darkened by a scrim that ramps up to 50 % within 185 ms |
 | Pop | The same motion backwards on a critically damped spring (response 0.35 s) |
 | State | Pages below the top one leave the composition, but their `rememberSaveable` state (scroll positions, text of fields) survives while they are covered |
 | System back | The back button and the back gesture pop the stack |

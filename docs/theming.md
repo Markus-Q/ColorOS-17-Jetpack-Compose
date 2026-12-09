@@ -128,7 +128,7 @@ circular corners, 0.55 the soft ColorOS look).
 | `indicator` | spring, damping 0.72, stiffness 520 (thumbs, indicators, sliding highlights) |
 | `soft` | spring, damping 0.86, stiffness 380 (sheets and dialogs) |
 | `bouncy` | spring, damping 0.55, stiffness 260 (playful return after a drag) |
-| Page push | damping 0.8, response 0.33 s; the page below drifts 30 % of the width and is darkened up to 50 % within 185 ms |
+| Page push | critically damped, response 0.28 s (no bounce); the page below drifts 30 % of the width and is darkened up to 50 % within 185 ms |
 | Page pop | critically damped, response 0.35 s |
 | Back gesture release | critically damped, response 0.31 s |
 
