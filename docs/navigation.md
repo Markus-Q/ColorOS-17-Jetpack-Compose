@@ -66,6 +66,16 @@ IrisLargeTitleScaffold(
 returns the scrolled distance in px. The title and the subtitle can be dragged like the other Liquid Glass elements
 ([Touch](touch-and-drag.md#which-elements-drag)).
 
+`titleCollapse` chooses how the large title hands over to the small one:
+
+| `TitleCollapse` | |
+| --- | --- |
+| `Fade` (default) | The title scrolls away with the page, shrinking and dimming; the small title fades in on top, as measured on ColorOS |
+| `Arc` | The title stays on screen: it follows the content straight up at first, then bends towards the back button along a curve while it shrinks to the size of the small title, and becomes it. The subtitle fades out first. The path is driven by the scroll offset, so scrolling back plays it in reverse |
+
+The curve is a quadratic Bezier from the resting place to the small title (46 dp up, 50 dp to the side), finished after
+twice the rise of scrolling. The catalog's *Collapsing large title* screen has a switch between the two.
+
 ### Bottom pill and plus button
 
 Both scaffolds take a `bottomBar` and a `floatingActionButton`. `fabAbovePill = true` centers the round button above the pill

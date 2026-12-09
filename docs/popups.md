@@ -55,6 +55,30 @@ IrisDialog(
 `IrisDialogContainer` is the dialog shell without any content, for fully custom dialogs; the card rides above the
 navigation bar and the keyboard.
 
+Three more dialogs of the stock apps are ready made:
+
+```kotlin
+// choose one of a few: a tap on a row calls onSelect, closing the dialog is up to you (set visible = false)
+IrisSingleChoiceDialog(
+    visible = show, onDismissRequest = { show = false },
+    title = "Ringtone", options = listOf("Default", "Chime", "Silent"),
+    selectedIndex = selected, onSelect = { selected = it },
+)
+
+// ask for a short text: the confirm button is grey while the field is empty (unless allowEmpty)
+IrisInputDialog(
+    visible = show, onDismissRequest = { show = false },
+    title = "Rename", value = name, onValueChange = { name = it },
+    onConfirm = { rename(it) }, placeholder = "Name", maxLength = 24,
+)
+
+// wait for something: a spinner and a message; a tap outside or back does nothing unless cancelable = true
+IrisLoadingDialog(visible = busy, message = "Saving...")
+```
+
+The same spinner as a switch: `IrisSwitch(checked, onCheckedChange, loading = true)` shows a ring around a shrunken thumb while a
+change is being applied and ignores touches until `loading` is false again.
+
 The window of a dialog has no drag physics, only its buttons do ([Touch](touch-and-drag.md#which-elements-drag)).
 
 ## Bottom sheet
@@ -114,6 +138,27 @@ IrisPopupMenuBox(
 * `IrisMenuDivider` is the hairline between groups of rows, the same as the dividers of lists and menus, inset by the 20 dp side padding of the rows.
 * `centerOnScreen = true` is for a menu opened from a full-width list row (a dropdown preference): the panel is centered on the
   screen and its top edge sits at the vertical center of the row.
+* `enabled = false` dims a row; the finger slides over it without lighting it and it cannot be chosen.
+* `IrisMenuHeader("Sort by")` is a small caption between groups.
+* `IrisMenuSubmenu("Share") { ... }` is a row with an arrow that replaces the content of the panel with its own rows and a back row on
+  top (the panel animates its size; the system back gesture goes up one level first). Rows inside a submenu behave like the others.
+* Long menus scroll inside the panel, with a thin scroll bar.
+
+### Floating toolbar
+
+`IrisFloatingToolbar(actions)` is the glass pill of the selection mode: icons with labels side by side. It keeps as many actions as
+fit the width, 72 dp each, and puts the rest under a *More* menu (a popup menu of its own), so the same list works on a narrow phone
+and on a wide one. Pass it as `bottomBar` of a scaffold and drive `visible` from the selection.
+
+```kotlin
+IrisFloatingToolbar(
+    actions = listOf(
+        ToolbarAction("Share", IrisIcons.Globe, onClick = { }),
+        ToolbarAction("Delete", IrisIcons.Trash, onClick = { }, destructive = true),
+    ),
+    visible = selection.isNotEmpty(),
+)
+```
 
 ## Reference
 

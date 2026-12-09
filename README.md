@@ -18,6 +18,7 @@ OnePlus 15, ColorOS 17.0.1 / Android 17), plus a **catalog app** that shows ever
 | [Catalog tour](docs/catalog.md) | Every screen of the catalog in the dark and the light theme, with the kit APIs it uses |
 | [Recordings](docs/recordings.md) | A recording of every catalog screen, all on one page |
 | [API reference](docs/api/README.md) | Every public declaration with its documentation and signature, generated from the source |
+| For AI coding agents | [Iris skill](skills/iris-ui/SKILL.md): how to build screens with the kit (written for this kit, usable as an agent skill) · [about it](docs/agent-skill.md) |
 | Guides | [Theming](docs/theming.md) · [Touch, drag, haptics and overscroll](docs/touch-and-drag.md) · [Glass and blur](docs/glass-and-blur.md) · [Navigation](docs/navigation.md) · [Popups](docs/popups.md) · [FAQ](docs/faq.md) |
 
 ## In motion
@@ -109,13 +110,13 @@ Each module can be used on its own. `iris-ui` depends on all of them.
 
 | Module | Package | Contents |
 | --- | --- | --- |
-| [`iris-core`](docs/api/iris-core.md) | `dev.irisui.core` | Theme (colors, typography, shapes with squircle corners, motion), icons, press indication, overlay host |
-| [`iris-effects`](docs/api/iris-effects.md) | `dev.irisui.effects` | Blur backdrop + glass, press animation, haptics (ColorOS constants), touch glow, persistent glow, drag physics, ColorOS overscroll |
-| [`iris-navigation`](docs/api/iris-navigation.md) | `dev.irisui.navigation` | Bottom nav pill, top bar, scaffolds, collapsing large title, segmented tabs, page transitions |
-| [`iris-buttons`](docs/api/iris-buttons.md) | `dev.irisui.buttons` | Primary, secondary, icon, round plus, text button |
-| [`iris-inputs`](docs/api/iris-inputs.md) | `dev.irisui.inputs` | Switch, text field (filled and the underlined one of dialogs), search bar, checkbox, radio button, slider (continuous, stepped with dots, stepped without), number picker, progress bar, ring and spinner |
+| [`iris-core`](docs/api/iris-core.md) | `dev.irisui.core` | Theme (colors, typography, shapes with squircle corners, `MetaballShape`, motion), icons, press indication, overlay host |
+| [`iris-effects`](docs/api/iris-effects.md) | `dev.irisui.effects` | Blur backdrop + glass, press animation, haptics (ColorOS constants), touch glow, persistent glow, soft shadow, drag physics, ColorOS overscroll (one continuous spring) |
+| [`iris-navigation`](docs/api/iris-navigation.md) | `dev.irisui.navigation` | Bottom nav pill, top bar, scaffolds, collapsing large title (fade or arc), segmented tabs, page transitions |
+| [`iris-buttons`](docs/api/iris-buttons.md) | `dev.irisui.buttons` | Primary, secondary, icon, round plus, text button, floating action button |
+| [`iris-inputs`](docs/api/iris-inputs.md) | `dev.irisui.inputs` | Switch (with a loading state), text field (filled and the underlined one of dialogs), search bar, message input bar, checkbox, radio button, slider (continuous, stepped with dots, stepped without), number picker, progress bar, ring and spinner, music progress |
 | [`iris-content`](docs/api/iris-content.md) | `dev.irisui.content` | Card, list item, grouped list, section header, divider, red dot and badge |
-| [`iris-popups`](docs/api/iris-popups.md) | `dev.irisui.popups` | Dialog, bottom sheet, popup menu, popup host |
+| [`iris-popups`](docs/api/iris-popups.md) | `dev.irisui.popups` | Dialogs (confirm, single choice, input, loading), bottom sheet, popup menu (with submenus), floating toolbar, popup host |
 | [`iris-ui`](docs/api/iris-ui.md) | `dev.irisui.ui` | Umbrella module with `IrisApp` (theme + haptics + popup layer) |
 | `catalog` | `dev.irisui.catalog` | The demo app |
 
@@ -161,9 +162,11 @@ off for one subtree (the number wheel does that).
 | Haptics | `IrisHaptic` events through `LocalColorOSHaptics`. Source `System` (`performHapticFeedback`, ColorOS maps it to its own waveforms) or `Direct` (predefined `VibrationEffect`s) |
 | Touch glow | `Modifier.clip(shape).touchGlow(color, radius)` |
 | Persistent glow | `Modifier.persistentGlow(color, spread, offsetY, alpha, intensity)` drawn behind a button |
+| Soft shadow | `Modifier.softShadow(shape, blur, color, offsetY, spread)`: layered outlines instead of a shader, the same from Android 8 on; the area under the element stays free for glass |
+| Metaball | `MetaballShape(gap, reach)`: a pill and a circle that melt into each other while `gap` grows (a search bar that lets go of its button) and tear at `reach`; the neck is a rolling circle, so no corner appears |
 | Drag physics | `Modifier.touchMotion()` on the Liquid Glass buttons: round icon buttons (the top bar buttons too), the bottom pill, the add button, the pill buttons, the Cancel pill of the search bar, the buttons of dialogs, the segmented control, the popup menu panel, sliders and the large title with its subtitle and the top bar title. List rows (menu entries), cards, chips, checkboxes, switches and the windows of dialogs and sheets do not drag. `Modifier.physicsDrag()` (free drag with rubber band, tilt, lift, spring return) and `ReorderableColumn` |
 
-Blur needs API 31+. On older versions glass falls back to its tint.
+Blur needs API 31+. On older versions glass falls back to its tint. Everything else in this table (shadow and metaball included) works from Android 8 on, no shader needed.
 
 ## Build and run
 
@@ -242,10 +245,10 @@ dodge or lum), `tint` (top bar), `split` (reference overlay).
 
 ## Catalog screens
 
-Navigation (bottom nav pill, top bar, collapsing large title, segmented tabs, page transitions), buttons, inputs
-(switch, text field, search bar, checkbox, slider, progress), content (card, list item, grouped list, section header,
-divider, badge), popups (dialog, bottom sheet, popup menu) and effects (blur lab, press animation,
-haptics, touch glow, persistent glow, drag physics). The **Example screens** at the end put the components together
+Navigation (bottom nav pill, top bar, collapsing large title, segmented tabs, page transitions, floating toolbar), buttons (with
+the floating action button), inputs (switch, text field, search bar, checkbox, slider, progress, message input bar, music
+progress), content (card, list item, grouped list, section header, divider, badge), popups (dialogs, bottom sheet, popup
+menu) and effects (blur lab, press animation, haptics, touch glow, persistent glow, drag physics, metaball, soft shadow). The **Example screens** at the end put the components together
 into whole pages (a settings page, a habit tracker with a sheet, the type scale). Every demo can be
 opened directly with `--es destination NAME`; `--ez light true` shows the kit in its light theme whatever the system theme
 is, and `--ez touches true` draws a circle under the finger (for screen recordings). The [catalog tour](docs/catalog.md)
