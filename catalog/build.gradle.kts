@@ -12,8 +12,8 @@ android {
         applicationId = "dev.irisui.catalog"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.1.1-alpha"
+        versionCode = 3
+        versionName = "0.1.2-alpha"
         androidResources.localeFilters += arrayOf("en")
     }
 
