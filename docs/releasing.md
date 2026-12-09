@@ -17,10 +17,11 @@ release key when these four repository secrets exist (Settings, Secrets and vari
 | `RELEASE_KEY_ALIAS` | Alias of the key (`iris`) |
 | `RELEASE_KEY_PASSWORD` | Password of the key (the same as the keystore's for a PKCS12 file; may be left out) |
 
-Without them the build is signed with the debug key so that it still installs, and an APK built that way cannot update one built with
-the release key (or the other way round): uninstall first.
+Without them a local build is signed with the debug key so that it still installs, and an APK built that way cannot update one built with
+the release key (or the other way round): uninstall first. For that reason the release workflow of this repository stops with an error
+when the key is missing or cannot be read, and writes the SHA-256 fingerprint of the key it found into its log.
 
-The log of the workflow says which one was used ("Signing with the release key." or "No release key set up, signing with the debug key.").
+The log of the workflow says which one was used ("Signing with the release key.").
 
 ### Rules
 

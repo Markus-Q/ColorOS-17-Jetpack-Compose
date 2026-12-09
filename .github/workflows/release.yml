@@ -44,6 +44,20 @@ jobs:
           else
             echo "No release key set up, signing with the debug key."
           fi
+      - name: Check the release key
+        # In this repository a release must never be signed with the debug key: installed apps could not be updated with it.
+        # A missing or damaged key stops the run here instead of publishing the wrong APK.
+        if: github.repository == 'Markus-Q/ColorOS-17-Jetpack-Compose'
+        run: |
+          if [ -z "${RELEASE_KEYSTORE_FILE:-}" ]; then
+            echo "::error::The release key secrets are missing (RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD)."
+            exit 1
+          fi
+          if ! keytool -list -v -keystore "$RELEASE_KEYSTORE_FILE" -storepass "$RELEASE_KEYSTORE_PASSWORD" -alias "$RELEASE_KEY_ALIAS" > "$RUNNER_TEMP/key.txt" 2>&1; then
+            echo "::error::The release key cannot be read: wrong password or alias, or the keystore secret is cut off or has extra text."
+            exit 1
+          fi
+          grep -E "SHA256:" "$RUNNER_TEMP/key.txt"
       - name: Build the optimized release APK
         run: bash ./gradlew --no-daemon :catalog:assembleRelease
       - name: Name the APK
