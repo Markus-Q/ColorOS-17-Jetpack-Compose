@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -123,11 +124,42 @@ fun IrisScaffold(
     }
 }
 
+/** How the large title hands over to the small one in the top bar while the page scrolls. */
+enum class TitleCollapse {
+    /** The title scrolls away with the content, getting smaller and dimmer; the small title fades in on top (measured on ColorOS). */
+    Fade,
+
+    /**
+     * The title does not leave the screen: it runs along a curve into the bar, first straight up with the content and then
+     * bending towards the back button while it shrinks to the size of the small title, and becomes the small title there.
+     */
+    Arc,
+}
+
+/** The path of [TitleCollapse.Arc]: a quadratic curve from the resting place to the small title, driven by the scroll offset. */
+internal object TitleArc {
+    /** Vertical distance from the middle of the large title to the middle of the top bar. */
+    val Rise = 46.dp
+
+    /** How far the title moves sideways: from the page margin (16 dp) to just after the back button (16 + 40 + 10 dp). */
+    val Shift = 50.dp
+
+    /** Scale that turns the 32 sp large title into the 18 sp small title. */
+    const val EndScale = 18f / 32f
+
+    /** Progress (0..1) of the title along its path after [offset] px of scrolling. The curve is finished after twice the rise. */
+    fun progress(offset: Float, risePx: Float): Float = (offset / (2f * risePx)).coerceIn(0f, 1f)
+
+    /** Where the small title takes over: the large one is gone at 1, the small one fully there. */
+    const val HandoverStart = 0.85f
+}
+
 /** Gives pages a [LargeTitle] to place as the first item of their scrolling content. */
 @Stable
 class LargeTitleScope internal constructor(
     private val title: String,
     private val subtitle: String?,
+    private val collapse: TitleCollapse = TitleCollapse.Fade,
     private val scrollOffset: () -> Float = { 0f },
 ) {
     /**
@@ -141,14 +173,18 @@ class LargeTitleScope internal constructor(
         Column(
             modifier
                 .graphicsLayer {
-                    // Measured on the Settings home page: while the page scrolls the title shrinks by about 16 % and
-                    // loses about 47 % of its brightness per 38 dp, fully gone after roughly twice that.
-                    val p = (scrollOffset() / unit).coerceAtLeast(0f)
-                    val s = (1f - 0.16f * p).coerceIn(0.6f, 1f)
-                    scaleX = s
-                    scaleY = s
-                    alpha = (1f - 0.47f * p).coerceIn(0f, 1f)
-                    transformOrigin = TransformOrigin(0.04f, 0.3f)
+                    if (collapse == TitleCollapse.Arc) {
+                        applyArc(scrollOffset().coerceIn(0f, 100_000f))
+                    } else {
+                        // Measured on the Settings home page: while the page scrolls the title shrinks by about 16 % and
+                        // loses about 47 % of its brightness per 38 dp, fully gone after roughly twice that.
+                        val p = (scrollOffset() / unit).coerceAtLeast(0f)
+                        val s = (1f - 0.16f * p).coerceIn(0.6f, 1f)
+                        scaleX = s
+                        scaleY = s
+                        alpha = (1f - 0.47f * p).coerceIn(0f, 1f)
+                        transformOrigin = TransformOrigin(0.04f, 0.3f)
+                    }
                 }
                 .fillMaxWidth()
                 .padding(
@@ -169,7 +205,15 @@ class LargeTitleScope internal constructor(
             if (subtitle != null) {
                 IrisText(
                     subtitle,
-                    Modifier.padding(top = 6.dp).touchMotion(
+                    Modifier
+                        .graphicsLayer {
+                            // On the curve the subtitle is the first thing to go: it has no place in the bar.
+                            if (collapse == TitleCollapse.Arc) {
+                                alpha = (1f - TitleArc.progress(scrollOffset().coerceIn(0f, 100_000f), TitleArc.Rise.toPx()) / 0.3f).coerceIn(0f, 1f)
+                            }
+                        }
+                        .padding(top = 6.dp)
+                        .touchMotion(
                         shape = IrisTheme.shapes.small,
                         dragAxes = TouchDragAxes.Horizontal,
                         claimAxes = TouchDragAxes.Horizontal,
@@ -180,6 +224,27 @@ class LargeTitleScope internal constructor(
                 )
             }
         }
+    }
+
+    /**
+     * Places the title on its curve. With t the progress along it, the title sits on the quadratic curve
+     * (x, y) = (shift * t^2, rise * (2t - t^2)): at the start it follows the content one to one, at the end it has stopped
+     * under the bar title and only moved sideways. It shrinks to the small title's size on the way and is replaced by it at the end.
+     */
+    private fun GraphicsLayerScope.applyArc(offset: Float) {
+        val rise = TitleArc.Rise.toPx()
+        val t = TitleArc.progress(offset, rise)
+        // The content has moved by `offset`; the title only by what its curve allows, so the difference is added back.
+        translationY = offset - rise * (2f * t - t * t)
+        translationX = TitleArc.Shift.toPx() * t * t
+        val scale = 1f - (1f - TitleArc.EndScale) * t
+        scaleX = scale
+        scaleY = scale
+        // Pivot at the start of the first line and at its vertical middle, so that the scale does not change where it sits.
+        val pivotX = 16.dp.toPx() / size.width.coerceAtLeast(1f)
+        val pivotY = (1.33.dp.toPx() + 19.dp.toPx()) / size.height.coerceAtLeast(1f)
+        transformOrigin = TransformOrigin(pivotX, pivotY)
+        alpha = 1f - ((t - TitleArc.HandoverStart) / (1f - TitleArc.HandoverStart)).coerceIn(0f, 1f)
     }
 }
 
@@ -199,6 +264,7 @@ fun IrisLargeTitleScaffold(
     bottomBar: (@Composable () -> Unit)? = null,
     floatingActionButton: (@Composable () -> Unit)? = null,
     fabAbovePill: Boolean = false,
+    titleCollapse: TitleCollapse = TitleCollapse.Fade,
     content: @Composable LargeTitleScope.(PaddingValues) -> Unit,
 ) {
     val density = LocalDensity.current
@@ -206,13 +272,21 @@ fun IrisLargeTitleScaffold(
     val titleStart = with(density) { 40.dp.toPx() }
     val titleEnd = with(density) { 72.dp.toPx() }
     val currentOffset by rememberUpdatedState(scrollOffset)
-    val scope = remember(title, subtitle) { LargeTitleScope(title, subtitle) { currentOffset() } }
+    val scope = remember(title, subtitle, titleCollapse) { LargeTitleScope(title, subtitle, titleCollapse) { currentOffset() } }
+    val arcRise = with(density) { TitleArc.Rise.toPx() }
     IrisScaffold(
         modifier = modifier,
         topBar = {
             IrisTopBar(
                 title = title,
-                titleAlpha = { ((scrollOffset() - titleStart) / (titleEnd - titleStart)).coerceIn(0f, 1f) },
+                titleAlpha = {
+                    if (titleCollapse == TitleCollapse.Arc) {
+                        val t = TitleArc.progress(scrollOffset(), arcRise)
+                        ((t - TitleArc.HandoverStart) / (1f - TitleArc.HandoverStart)).coerceIn(0f, 1f)
+                    } else {
+                        ((scrollOffset() - titleStart) / (titleEnd - titleStart)).coerceIn(0f, 1f)
+                    }
+                },
                 navigationIcon = navigationIcon,
                 actions = actions,
             )

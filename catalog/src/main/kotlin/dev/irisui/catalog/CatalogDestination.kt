@@ -33,6 +33,7 @@ enum class CatalogDestination(val section: CatalogSection, val title: String) {
     Slider(CatalogSection.Inputs, "Slider"),
     Progress(CatalogSection.Inputs, "Progress"),
     MessageInput(CatalogSection.Inputs, "Message input bar"),
+    MusicProgress(CatalogSection.Inputs, "Music progress"),
 
     Card(CatalogSection.Content, "Card"),
     ListItem(CatalogSection.Content, "List item"),
@@ -51,6 +52,8 @@ enum class CatalogDestination(val section: CatalogSection, val title: String) {
     TouchGlow(CatalogSection.Effects, "Touch glow"),
     PersistentGlow(CatalogSection.Effects, "Persistent glow"),
     DragPhysics(CatalogSection.Effects, "Drag physics"),
+    Metaball(CatalogSection.Effects, "Metaball"),
+    SoftShadow(CatalogSection.Effects, "Soft shadow"),
 
     PreferencesExample(CatalogSection.Examples, "Preferences"),
     HabitsExample(CatalogSection.Examples, "Habits"),

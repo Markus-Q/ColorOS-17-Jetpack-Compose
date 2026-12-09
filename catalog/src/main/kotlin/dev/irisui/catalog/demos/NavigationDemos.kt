@@ -36,6 +36,7 @@ import dev.irisui.navigation.IrisBottomNavPill
 import dev.irisui.navigation.IrisLargeTitleScaffold
 import dev.irisui.navigation.IrisScaffold
 import dev.irisui.navigation.IrisSegmentedTabs
+import dev.irisui.navigation.TitleCollapse
 import dev.irisui.navigation.IrisTopBar
 import dev.irisui.navigation.NavItem
 import dev.irisui.navigation.titleScrollOffset
@@ -139,15 +140,24 @@ fun TopBarDemo(onBack: () -> Unit) {
 @Composable
 fun LargeTitleDemo(onBack: () -> Unit) {
     val listState = rememberLazyListState()
+    var mode by remember { mutableIntStateOf(0) }
     IrisLargeTitleScaffold(
         title = "Notes",
         subtitle = "9 notes",
         scrollOffset = listState.titleScrollOffset(),
         navigationIcon = { IrisBackButton(onBack) },
         actions = { IrisIconButton(IrisIcons.Search, onClick = {}, contentDescription = "Search") },
+        titleCollapse = if (mode == 0) TitleCollapse.Fade else TitleCollapse.Arc,
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
             item { LargeTitle() }
+            demoSection("Collapse") {
+                IrisSegmentedTabs(listOf("Fade", "Arc"), mode, { mode = it })
+                Caption(
+                    if (mode == 0) "The title scrolls away with the page and the small one fades in (as measured on ColorOS)."
+                    else "The title runs along a curve into the bar and turns into the small title next to the back button.",
+                )
+            }
             sampleRows(30, "Note")
         }
     }

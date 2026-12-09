@@ -8,6 +8,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import dev.irisui.effects.softShadow
+import dev.irisui.core.MetaballShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -287,6 +292,98 @@ fun DragPhysicsDemo(onBack: () -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun MetaballDemo(onBack: () -> Unit) {
+    var gapFraction by remember { mutableFloatStateOf(0f) }
+    var split by remember { mutableStateOf(false) }
+    val reach = 22.dp
+    // The slider drives the gap by hand; the button lets a spring pull the two bodies apart and back together.
+    val sprung by androidx.compose.animation.core.animateDpAsState(
+        if (split) reach + 6.dp else 0.dp,
+        androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 220f),
+        label = "metaballGap",
+    )
+    DemoPage("Metaball", onBack, subtitle = "Two bodies that melt into each other") {
+        demoSection("Search bar and button") {
+            MetaballBar(gap = reach * gapFraction, reach = reach)
+            IrisSlider(gapFraction, { gapFraction = it })
+            Caption("Gap: ${(reach.value * gapFraction).toInt()} dp. At 0 it is one pill, then a neck stretches between the bodies and tears at ${reach.value.toInt()} dp. The neck is a rolling circle that touches both ends, so there is no corner anywhere.")
+        }
+        demoSection("Let a spring do it") {
+            MetaballBar(gap = sprung, reach = reach)
+            IrisSecondaryButton(if (split) "Merge" else "Split", onClick = { split = !split })
+            Caption("The spring overshoots a little: the button flies out, comes back, and sticks to the bar again.")
+        }
+    }
+}
+
+@Composable
+private fun MetaballBar(gap: Dp, reach: Dp) {
+    val h = 52.dp
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(h)
+            .clip(MetaballShape(gap, reach))
+            .background(IrisTheme.colors.accent.copy(alpha = 0.2f)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(Modifier.weight(1f).padding(start = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            IrisIcon(IrisIcons.Search, null, tint = IrisTheme.colors.contentSecondary)
+            IrisText("Search", style = IrisTheme.typography.body, color = IrisTheme.colors.contentSecondary)
+        }
+        Spacer(Modifier.width(gap))
+        Box(Modifier.size(h), contentAlignment = Alignment.Center) {
+            IrisIcon(IrisIcons.Plus, null, tint = IrisTheme.colors.accent)
+        }
+    }
+}
+
+@Composable
+fun SoftShadowDemo(onBack: () -> Unit) {
+    var blur by remember { mutableFloatStateOf(0.5f) }
+    var lift by remember { mutableFloatStateOf(0.4f) }
+    var strength by remember { mutableFloatStateOf(0.5f) }
+    val shadow = Color.Black.copy(alpha = 0.08f + 0.4f * strength)
+    DemoPage("Soft shadow", onBack, subtitle = "Layered outlines, no shader, from Android 8 on") {
+        demoSection("Shapes") {
+            Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                val face = IrisTheme.colors.surface
+                val b = (4 + 36 * blur).dp
+                val o = (14 * lift).dp
+                Box(Modifier.size(76.dp).softShadow(IrisTheme.shapes.card, b, shadow, o).background(face, IrisTheme.shapes.card))
+                Box(Modifier.size(76.dp).softShadow(CircleShape, b, shadow, o).background(face, CircleShape))
+                Box(Modifier.size(width = 96.dp, height = 44.dp).softShadow(IrisTheme.shapes.pill, b, shadow, o).background(face, IrisTheme.shapes.pill))
+            }
+            Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.Center) {
+                val face = IrisTheme.colors.surface
+                val shape = MetaballShape(10.dp, 22.dp)
+                Box(
+                    Modifier
+                        .size(width = 260.dp, height = 52.dp)
+                        .softShadow(shape, (4 + 36 * blur).dp, shadow, (14 * lift).dp)
+                        .background(face, shape),
+                )
+            }
+        }
+        demoSection("Settings") {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IrisText("Blur", Modifier.width(72.dp), style = IrisTheme.typography.body)
+                IrisSlider(blur, { blur = it }, Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IrisText("Lift", Modifier.width(72.dp), style = IrisTheme.typography.body)
+                IrisSlider(lift, { lift = it }, Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IrisText("Strength", Modifier.width(72.dp), style = IrisTheme.typography.body)
+                IrisSlider(strength, { strength = it }, Modifier.weight(1f))
+            }
+            Caption("Every layer is the outline of the shape a little bigger and fainter than the one before. The area under the element stays free, so a glass surface is not darkened by its own shadow.")
         }
     }
 }

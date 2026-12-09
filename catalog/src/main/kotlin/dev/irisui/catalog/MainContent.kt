@@ -13,6 +13,9 @@ import dev.irisui.catalog.demos.DetailPage
 import dev.irisui.catalog.demos.DialogDemo
 import dev.irisui.catalog.demos.DividerDemo
 import dev.irisui.catalog.demos.DragPhysicsDemo
+import dev.irisui.catalog.demos.MetaballDemo
+import dev.irisui.catalog.demos.MusicProgressDemo
+import dev.irisui.catalog.demos.SoftShadowDemo
 import dev.irisui.catalog.demos.FabDemo
 import dev.irisui.catalog.demos.FloatingToolbarDemo
 import dev.irisui.catalog.demos.MessageInputDemo
@@ -124,6 +127,9 @@ private fun DemoScreen(destination: CatalogDestination, onBack: () -> Unit, onPu
         CatalogDestination.TouchGlow -> TouchGlowDemo(onBack)
         CatalogDestination.PersistentGlow -> PersistentGlowDemo(onBack)
         CatalogDestination.DragPhysics -> DragPhysicsDemo(onBack)
+        CatalogDestination.Metaball -> MetaballDemo(onBack)
+        CatalogDestination.SoftShadow -> SoftShadowDemo(onBack)
+        CatalogDestination.MusicProgress -> MusicProgressDemo(onBack)
 
         CatalogDestination.PreferencesExample -> PreferencesExample(onBack)
         CatalogDestination.HabitsExample -> HabitsExample(onBack)

@@ -22,6 +22,7 @@ import dev.irisui.content.IrisGroupedList
 import dev.irisui.content.IrisListIcon
 import dev.irisui.content.IrisListItem
 import dev.irisui.core.IrisIcons
+import dev.irisui.core.IrisText
 import dev.irisui.core.IrisTheme
 import dev.irisui.effects.LocalBackdrop
 import dev.irisui.effects.backdropSource
@@ -29,6 +30,7 @@ import dev.irisui.effects.rememberBackdrop
 import dev.irisui.inputs.IrisCheckbox
 import dev.irisui.inputs.IrisCircularProgress
 import dev.irisui.inputs.IrisLoadingSpinner
+import dev.irisui.inputs.IrisMusicProgress
 import dev.irisui.inputs.IrisProgressBar
 import dev.irisui.inputs.IrisSearchBar
 import dev.irisui.inputs.IrisSlider
@@ -255,6 +257,38 @@ fun ProgressDemo(onBack: () -> Unit) {
                 IrisLoadingSpinner()
                 IrisLoadingSpinner(size = 40.dp, strokeWidth = 3.5.dp)
             }
+        }
+    }
+}
+
+@Composable
+fun MusicProgressDemo(onBack: () -> Unit) {
+    val total = 214
+    var progress by remember { mutableFloatStateOf(0.18f) }
+    var playing by remember { mutableStateOf(true) }
+    var seeking by remember { mutableStateOf(false) }
+    LaunchedEffect(playing, seeking) {
+        while (playing && !seeking) {
+            kotlinx.coroutines.delay(100)
+            progress = (progress + 0.1f / total).let { if (it >= 1f) 0f else it }
+        }
+    }
+    fun clock(seconds: Int) = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+    DemoPage("Music progress", onBack, subtitle = "A conic light circles around the head of the bar") {
+        demoSection("Player") {
+            IrisMusicProgress(
+                progress = progress,
+                onSeek = { seeking = true; progress = it },
+                onSeekFinished = { seeking = false },
+                playing = playing,
+                elapsed = clock((progress * total).toInt()),
+                remaining = "-" + clock(total - (progress * total).toInt()),
+            )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                IrisText("Playing", style = IrisTheme.typography.body)
+                IrisSwitch(playing, { playing = it })
+            }
+            Caption("Tap the bar to slide to a spot, drag it to scrub (a tick every 5 %). While paused the light turns slowly and dims.")
         }
     }
 }
