@@ -48,7 +48,7 @@ private val tileColors = listOf(
 )
 
 /** Rows with colored tiles: plenty of contrast for the glass surfaces to blur. */
-private fun androidx.compose.foundation.lazy.LazyListScope.sampleRows(count: Int, prefix: String) {
+internal fun androidx.compose.foundation.lazy.LazyListScope.sampleRows(count: Int, prefix: String) {
     items(count) { index ->
         IrisCard(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),

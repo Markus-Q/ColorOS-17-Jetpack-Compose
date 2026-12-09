@@ -41,7 +41,7 @@ private fun accentGradient(color: Color) = Brush.verticalGradient(
  * Fill of the round accent buttons: a slight vertical gradient that gets lighter and more cyan towards the
  * bottom. For the default accent (#1A8CFF) it is exactly the Clock FAB (#27A0FE at the top, #35AFFA at the bottom).
  */
-private fun fabGradient(color: Color): Brush {
+internal fun fabGradient(color: Color): Brush {
     fun shift(dr: Int, dg: Int, db: Int) = Color(
         red = (color.red + dr / 255f).coerceIn(0f, 1f),
         green = (color.green + dg / 255f).coerceIn(0f, 1f),

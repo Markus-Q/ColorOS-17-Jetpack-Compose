@@ -54,6 +54,9 @@ object IrisIcons {
     val ChevronRight: ImageVector by lazy {
         icon("ChevronRight", strokeWidth = 1.8f) { moveTo(9f, 5f); lineTo(16f, 12f); lineTo(9f, 19f) }
     }
+    val ArrowUp: ImageVector by lazy {
+        icon("ArrowUp") { moveTo(12f, 19f); lineTo(12f, 5f); moveTo(5.5f, 11.5f); lineTo(12f, 5f); lineTo(18.5f, 11.5f) }
+    }
     val Plus: ImageVector by lazy {
         icon("Plus") { moveTo(12f, 5f); lineTo(12f, 19f); moveTo(5f, 12f); lineTo(19f, 12f) }
     }

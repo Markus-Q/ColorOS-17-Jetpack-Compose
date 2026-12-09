@@ -17,11 +17,13 @@ enum class CatalogDestination(val section: CatalogSection, val title: String) {
     LargeTitle(CatalogSection.Navigation, "Collapsing large title"),
     SegmentedTabs(CatalogSection.Navigation, "Segmented tabs"),
     PageTransitions(CatalogSection.Navigation, "Page transitions"),
+    FloatingToolbar(CatalogSection.Navigation, "Floating toolbar"),
 
     PrimaryButton(CatalogSection.Buttons, "Primary button"),
     SecondaryButton(CatalogSection.Buttons, "Secondary button"),
     IconButton(CatalogSection.Buttons, "Icon button"),
     RoundPlusButton(CatalogSection.Buttons, "Round plus button"),
+    Fab(CatalogSection.Buttons, "Floating action button"),
     TextButton(CatalogSection.Buttons, "Text button"),
 
     Switch(CatalogSection.Inputs, "Switch"),
@@ -30,6 +32,7 @@ enum class CatalogDestination(val section: CatalogSection, val title: String) {
     Checkbox(CatalogSection.Inputs, "Checkbox"),
     Slider(CatalogSection.Inputs, "Slider"),
     Progress(CatalogSection.Inputs, "Progress"),
+    MessageInput(CatalogSection.Inputs, "Message input bar"),
 
     Card(CatalogSection.Content, "Card"),
     ListItem(CatalogSection.Content, "List item"),

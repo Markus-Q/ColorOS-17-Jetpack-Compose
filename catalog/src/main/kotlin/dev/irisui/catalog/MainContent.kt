@@ -13,6 +13,9 @@ import dev.irisui.catalog.demos.DetailPage
 import dev.irisui.catalog.demos.DialogDemo
 import dev.irisui.catalog.demos.DividerDemo
 import dev.irisui.catalog.demos.DragPhysicsDemo
+import dev.irisui.catalog.demos.FabDemo
+import dev.irisui.catalog.demos.FloatingToolbarDemo
+import dev.irisui.catalog.demos.MessageInputDemo
 import dev.irisui.catalog.demos.GroupedListDemo
 import dev.irisui.catalog.demos.HapticsDemo
 import dev.irisui.catalog.demos.IconButtonDemo
@@ -87,11 +90,13 @@ private fun DemoScreen(destination: CatalogDestination, onBack: () -> Unit, onPu
         CatalogDestination.LargeTitle -> LargeTitleDemo(onBack)
         CatalogDestination.SegmentedTabs -> SegmentedTabsDemo(onBack)
         CatalogDestination.PageTransitions -> PageTransitionsDemo(onBack, onPushDetail)
+        CatalogDestination.FloatingToolbar -> FloatingToolbarDemo(onBack)
 
         CatalogDestination.PrimaryButton -> PrimaryButtonDemo(onBack)
         CatalogDestination.SecondaryButton -> SecondaryButtonDemo(onBack)
         CatalogDestination.IconButton -> IconButtonDemo(onBack)
         CatalogDestination.RoundPlusButton -> RoundPlusButtonDemo(onBack)
+        CatalogDestination.Fab -> FabDemo(onBack)
         CatalogDestination.TextButton -> TextButtonDemo(onBack)
 
         CatalogDestination.Switch -> SwitchDemo(onBack)
@@ -100,6 +105,7 @@ private fun DemoScreen(destination: CatalogDestination, onBack: () -> Unit, onPu
         CatalogDestination.Checkbox -> CheckboxDemo(onBack)
         CatalogDestination.Slider -> SliderDemo(onBack)
         CatalogDestination.Progress -> ProgressDemo(onBack)
+        CatalogDestination.MessageInput -> MessageInputDemo(onBack)
 
         CatalogDestination.Card -> CardDemo(onBack)
         CatalogDestination.ListItem -> ListItemDemo(onBack)
