@@ -22,6 +22,7 @@ import dev.irisui.content.IrisGroupedList
 import dev.irisui.content.IrisListIcon
 import dev.irisui.content.IrisListItem
 import dev.irisui.core.IrisIcons
+import dev.irisui.core.IrisTheme
 import dev.irisui.effects.LocalBackdrop
 import dev.irisui.effects.backdropSource
 import dev.irisui.effects.rememberBackdrop
