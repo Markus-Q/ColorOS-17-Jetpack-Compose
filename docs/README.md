@@ -22,6 +22,7 @@ to use the kit and what is in it.
 | [Glass and blur](glass-and-blur.md) | The material of the bottom pill, popups, dialogs and sheets: how to put it on your own surfaces |
 | [Navigation](navigation.md) | Scaffolds, collapsing large title, top bar, bottom pill, segmented tabs, page transitions and the back swipe |
 | [Popups](popups.md) | Dialogs, bottom sheets and popup menus |
+| [Releasing](releasing.md) | Building the release APK, the signing key and the four secrets it needs |
 | [Agent skill](agent-skill.md) | The Iris skill for AI coding agents: what it contains and how to install it |
 | [FAQ and troubleshooting](faq.md) | Nothing blurs, the back swipe does not follow the finger, a list does not scroll from a button, and similar |
 
