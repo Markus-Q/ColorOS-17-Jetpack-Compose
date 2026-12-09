@@ -1,7 +1,9 @@
 package dev.irisui.inputs
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -9,7 +11,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -19,7 +23,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -54,6 +63,10 @@ private const val TRAILING_EDGE_DELAY_MS = 29L
 /** Inside scrolling lists the press look waits this long, so a scroll that starts on the switch never flashes it. */
 private const val PRESS_VISUAL_DELAY_MS = 100L
 
+/** Loading: the thumb shrinks away while a ring grows in its place and turns once every 0.8 s (ColorOS: 433 / 550 ms). */
+private val LoadingEasing = CubicBezierEasing(0.3f, 0f, 0.1f, 1f)
+private const val LOADING_TURN_MS = 800f
+
 /**
  * ColorOS switch: 44 x 24 dp track, 18 dp white thumb with 3 dp margins.
  *
@@ -62,6 +75,10 @@ private const val PRESS_VISUAL_DELAY_MS = 100L
  * when it overshoots. The thumb can also be dragged: it follows the finger one to one, the state flips (with the toggle
  * haptic) when it crosses the middle, and on release it springs to the end of the current state. The track lightens by
  * the press overlay while held and cross-fades from grey to the accent color together with the trailing edge.
+ *
+ * While [loading] the switch waits for a result you are fetching (a setting that has to be saved first): the thumb
+ * shrinks away, a turning ring takes its place, and the switch ignores touches until [loading] is false again. The state
+ * stays [checked]; you decide when it changes.
  */
 @Composable
 fun IrisSwitch(
@@ -69,6 +86,7 @@ fun IrisSwitch(
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    loading: Boolean = false,
 ) {
     val colors = IrisTheme.colors
     val haptics = LocalColorOSHaptics.current
@@ -105,6 +123,20 @@ fun IrisSwitch(
         }
     }
     LaunchedEffect(pressed) { light.animateTo(if (pressed) 1f else 0f, if (pressed) PressIn else PressOut) }
+    val loadShare = remember { Animatable(if (loading) 1f else 0f) }
+    var spin by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(loading) {
+        if (loading) loadShare.animateTo(1f, tween(500, easing = LoadingEasing))
+        else loadShare.animateTo(0f, tween(150, easing = LoadingEasing))
+    }
+    LaunchedEffect(loading) {
+        if (!loading) return@LaunchedEffect
+        val start = withFrameNanos { it }
+        while (true) {
+            val now = withFrameNanos { it }
+            spin = ((now - start) / 1_000_000f / LOADING_TURN_MS * 360f) % 360f
+        }
+    }
 
     val overlay = colors.pressOverlay
     val trackOff = colors.switchTrackOff
@@ -116,14 +148,14 @@ fun IrisSwitch(
             .semantics {
                 role = Role.Switch
                 toggleableState = ToggleableState(checked)
-                if (!enabled || onCheckedChange == null) disabled()
+                if (!enabled || onCheckedChange == null || loading) disabled()
                 onClick {
                     currentOnChange?.invoke(!currentChecked)
                     true
                 }
             }
-            .pointerInput(enabled, onCheckedChange == null) {
-                if (!enabled || onCheckedChange == null) return@pointerInput
+            .pointerInput(enabled, onCheckedChange == null, loading) {
+                if (!enabled || onCheckedChange == null || loading) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = true)
                     val pressJob = scope.launch {
@@ -204,21 +236,51 @@ fun IrisSwitch(
         val tl = margin + left.value
         val tr = margin + right.value
         val width = tr - tl
-        // A very soft shadow, as faint as the real thumb's.
-        for ((grow, a) in listOf(2.0f to 0.02f, 1.2f to 0.035f, 0.5f to 0.05f)) {
-            val g = grow.dp.toPx()
+        val shrink = loadShare.value
+        // The thumb shrinks to nothing around its own middle while the switch is loading.
+        withTransform({
+            if (shrink > 0f) scale(1f - shrink, 1f - shrink, Offset((tl + tr) / 2f, margin + thumbPx / 2f))
+        }) {
+            // A very soft shadow, as faint as the real thumb's.
+            for ((grow, a) in listOf(2.0f to 0.02f, 1.2f to 0.035f, 0.5f to 0.05f)) {
+                val g = grow.dp.toPx()
+                drawRoundRect(
+                    Color.Black.copy(alpha = a),
+                    topLeft = Offset(tl - g, margin - g + 1.dp.toPx()),
+                    size = Size(width + 2 * g, thumbPx + 2 * g),
+                    cornerRadius = CornerRadius((thumbPx + 2 * g) / 2f),
+                )
+            }
             drawRoundRect(
-                Color.Black.copy(alpha = a),
-                topLeft = Offset(tl - g, margin - g + 1.dp.toPx()),
-                size = Size(width + 2 * g, thumbPx + 2 * g),
-                cornerRadius = CornerRadius((thumbPx + 2 * g) / 2f),
+                Color.White,
+                topLeft = Offset(tl, margin),
+                size = Size(width.coerceAtLeast(1f), thumbPx),
+                cornerRadius = CornerRadius(thumbPx / 2f),
             )
         }
-        drawRoundRect(
-            Color.White,
-            topLeft = Offset(tl, margin),
-            size = Size(width.coerceAtLeast(1f), thumbPx),
-            cornerRadius = CornerRadius(thumbPx / 2f),
-        )
+        if (shrink > 0f) {
+            // The ring: 270 degrees fading in from nothing at its tail, 2 dp strong, growing from half size to full size.
+            val centre = Offset((tl + tr) / 2f, margin + thumbPx / 2f)
+            val stroke = 2.dp.toPx()
+            val diameter = (thumbPx - stroke) * (0.5f + 0.5f * shrink)
+            val brush = Brush.sweepGradient(
+                0f to Color.White.copy(alpha = 0f),
+                0.75f to Color.White,
+                1f to Color.White,
+                center = centre,
+            )
+            rotate(spin, pivot = centre) {
+                drawArc(
+                    brush = brush,
+                    startAngle = 0f,
+                    sweepAngle = 270f,
+                    useCenter = false,
+                    topLeft = Offset(centre.x - diameter / 2f, centre.y - diameter / 2f),
+                    size = Size(diameter, diameter),
+                    alpha = shrink,
+                    style = Stroke(width = stroke, cap = StrokeCap.Round),
+                )
+            }
+        }
     }
 }

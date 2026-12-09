@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -30,6 +31,11 @@ import dev.irisui.inputs.IrisSwitch
 import dev.irisui.inputs.IrisUnderlineTextField
 import dev.irisui.popups.IrisBottomSheet
 import dev.irisui.popups.IrisDialog
+import dev.irisui.popups.IrisInputDialog
+import dev.irisui.popups.IrisLoadingDialog
+import dev.irisui.popups.IrisMenuHeader
+import dev.irisui.popups.IrisMenuSubmenu
+import dev.irisui.popups.IrisSingleChoiceDialog
 import dev.irisui.popups.IrisMenuDivider
 import dev.irisui.popups.IrisMenuItem
 import dev.irisui.popups.IrisPopupMenuBox
@@ -41,7 +47,19 @@ fun DialogDemo(onBack: () -> Unit) {
     var withInput by remember { mutableStateOf(false) }
     var savedName by remember { mutableStateOf("OnePlus 15") }
     var name by remember { mutableStateOf(savedName) }
+    var singleChoice by remember { mutableStateOf(false) }
+    var choice by remember { mutableStateOf(1) }
+    var loadingDialog by remember { mutableStateOf(false) }
+    var typed by remember { mutableStateOf(false) }
+    var nickname by remember { mutableStateOf("") }
     var result by remember { mutableStateOf("-") }
+    LaunchedEffect(loadingDialog) {
+        if (loadingDialog) {
+            delay(2200)
+            loadingDialog = false
+            result = "loaded"
+        }
+    }
     DemoPage("Dialog", onBack, subtitle = "Docked glass card, dimmed page") {
         demoSection("Variants") {
             IrisPrimaryButton("Standard dialog", { plain = true }, Modifier.fillMaxWidth())
@@ -49,7 +67,33 @@ fun DialogDemo(onBack: () -> Unit) {
             IrisSecondaryButton("Dialog with input", { withInput = true }, Modifier.fillMaxWidth())
             Caption("Last result: $result")
         }
+        demoSection("Ready-made") {
+            IrisSecondaryButton("Single choice", { singleChoice = true }, Modifier.fillMaxWidth())
+            IrisSecondaryButton("Loading", { loadingDialog = true }, Modifier.fillMaxWidth())
+            IrisSecondaryButton("Input dialog", { typed = true }, Modifier.fillMaxWidth())
+        }
     }
+    IrisSingleChoiceDialog(
+        visible = singleChoice,
+        onDismissRequest = { singleChoice = false },
+        title = "Sound mode",
+        options = listOf("Ring", "Vibrate", "Silent", "Do not disturb"),
+        selectedIndex = choice,
+        onSelect = { choice = it; singleChoice = false; result = "picked option ${it + 1}" },
+    )
+    IrisLoadingDialog(visible = loadingDialog, message = "Loading...")
+    IrisInputDialog(
+        visible = typed,
+        onDismissRequest = { typed = false },
+        title = "Nickname",
+        message = "Shown next to your messages.",
+        value = nickname,
+        onValueChange = { nickname = it },
+        placeholder = "Your nickname",
+        maxLength = 20,
+        confirmText = "Save",
+        onConfirm = { typed = false; result = "nickname \"$it\"" },
+    )
     IrisDialog(
         visible = plain,
         onDismissRequest = { plain = false; result = "dismissed" },
@@ -152,6 +196,7 @@ fun PopupMenuDemo(onBack: () -> Unit) {
     var menu1 by remember { mutableStateOf(false) }
     var menu2 by remember { mutableStateOf(false) }
     var sortEdited by remember { mutableStateOf(true) }
+    var menu3 by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf("-") }
     DemoPage("Popup menu", onBack, subtitle = "Scales out of the corner nearest the anchor") {
         demoSection("Anchored at the end") {
@@ -163,7 +208,17 @@ fun PopupMenuDemo(onBack: () -> Unit) {
                         IrisMenuItem("Edit", onClick = { picked = "Edit" })
                         IrisMenuItem("Grid view", onClick = { picked = "Grid view" })
                         IrisMenuItem("Settings", onClick = { picked = "Settings" })
+                        IrisMenuSubmenu("Share") {
+                            IrisMenuItem("Message", onClick = { picked = "Share / Message" })
+                            IrisMenuItem("Email", onClick = { picked = "Share / Email" })
+                            IrisMenuSubmenu("Nearby") {
+                                IrisMenuItem("Phone Clone", onClick = { picked = "Share / Nearby / Phone Clone" })
+                                IrisMenuItem("Bluetooth", onClick = { picked = "Share / Nearby / Bluetooth" })
+                            }
+                        }
+                        IrisMenuItem("Archive", onClick = {}, enabled = false)
                         IrisMenuDivider()
+                        IrisMenuHeader("Sort")
                         IrisMenuItem("Sort by time created", onClick = { sortEdited = false }, checked = !sortEdited)
                         IrisMenuItem("Sort by time edited", onClick = { sortEdited = true }, checked = sortEdited)
                     },
@@ -186,6 +241,19 @@ fun PopupMenuDemo(onBack: () -> Unit) {
                 IrisSecondaryButton("Open menu with icons", { menu2 = true })
             }
             Caption("Picked: $picked")
+        }
+        demoSection("Long menu, scrolls") {
+            IrisPopupMenuBox(
+                expanded = menu3,
+                onDismissRequest = { menu3 = false },
+                menu = {
+                    repeat(24) { index ->
+                        IrisMenuItem("Option ${index + 1}", onClick = { picked = "Option ${index + 1}" })
+                    }
+                },
+            ) {
+                IrisSecondaryButton("Open long menu", { menu3 = true })
+            }
         }
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -32,6 +33,7 @@ import dev.irisui.inputs.IrisSearchBar
 import dev.irisui.inputs.IrisSlider
 import dev.irisui.inputs.IrisSwitch
 import dev.irisui.inputs.IrisTextField
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
@@ -39,6 +41,8 @@ fun SwitchDemo(onBack: () -> Unit) {
     var aeroplane by remember { mutableStateOf(false) }
     var autoBrightness by remember { mutableStateOf(true) }
     var darkMode by remember { mutableStateOf(true) }
+    var synced by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(false) }
     DemoPage("Switch", onBack, subtitle = "Springs across and ticks the haptics") {
         demoSection("In a list") {
             IrisGroupedList(dividerStart = 56.dp) {
@@ -66,6 +70,26 @@ fun SwitchDemo(onBack: () -> Unit) {
                         trailing = { IrisSwitch(darkMode, { darkMode = it }) },
                         onClick = { darkMode = !darkMode },
                     )
+                }
+            }
+        }
+        demoSection("Waiting for a result") {
+            IrisGroupedList(color = IrisTheme.colors.surfaceElevated) {
+                item {
+                    IrisListItem(
+                        "Sync over mobile data",
+                        supporting = "The switch waits while the setting is saved",
+                        leading = { IrisListIcon(IrisIcons.Globe, Color(0xFF1A8CFF)) },
+                        trailing = { IrisSwitch(synced, { loading = true }, loading = loading) },
+                        onClick = { if (!loading) loading = true },
+                    )
+                }
+            }
+            LaunchedEffect(loading) {
+                if (loading) {
+                    delay(1600)
+                    synced = !synced
+                    loading = false
                 }
             }
         }

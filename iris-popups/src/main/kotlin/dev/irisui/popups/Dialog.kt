@@ -113,7 +113,7 @@ fun IrisDialog(
 }
 
 @Composable
-private fun DialogButton(text: String, color: Color, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun DialogButton(text: String, color: Color, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val colors = IrisTheme.colors
     // Measured in the Settings "device name" dialog: 44 dp pills, the active one 25 % white, a disabled one about half
     // of that with dimmed text.

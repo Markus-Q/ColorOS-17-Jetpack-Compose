@@ -2,8 +2,11 @@ package dev.irisui.popups
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -21,6 +24,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -28,6 +33,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -37,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -84,15 +92,22 @@ private val PillMoveSpring = spring<Rect>(dampingRatio = 1f, stiffness = respons
  */
 @Stable
 internal class MenuController(val dismiss: () -> Unit) {
-    private class Entry(var onClick: () -> Unit, var bounds: Rect = Rect.Zero)
+    private class Entry(var onClick: () -> Unit, val closes: Boolean, var bounds: Rect = Rect.Zero)
+
+    /** A submenu that has replaced the rows of the menu: its [title] heads the page, [content] holds its rows. */
+    class Page(val title: String, val content: @Composable ColumnScope.() -> Unit)
 
     private val entries = LinkedHashMap<Any, Entry>()
     var panel: LayoutCoordinates? = null
     var pressedKey by mutableStateOf<Any?>(null)
     var fingerDown by mutableStateOf(false)
 
-    fun register(key: Any, onClick: () -> Unit) {
-        entries[key] = Entry(onClick)
+    /** The submenus that were opened, innermost last. Empty while the main rows show. */
+    val pages = mutableStateListOf<Page>()
+
+    /** [closes] says whether choosing the row closes the menu (every row but one that opens a submenu or goes back). */
+    fun register(key: Any, closes: Boolean = true, onClick: () -> Unit) {
+        entries[key] = Entry(onClick, closes)
     }
 
     fun update(key: Any, onClick: () -> Unit) {
@@ -115,7 +130,7 @@ internal class MenuController(val dismiss: () -> Unit) {
     fun select(key: Any?) {
         val entry = key?.let { entries[it] } ?: return
         entry.onClick()
-        dismiss()
+        if (entry.closes) dismiss()
     }
 }
 
@@ -152,7 +167,8 @@ fun IrisPopupMenuBox(
     val controller = remember { MenuController { currentDismiss() } }
 
     OverlayPortal {
-        BackHandler(enabled = expanded) { onDismissRequest() }
+        // Back first leaves a submenu, then closes the menu.
+        BackHandler(enabled = expanded) { if (controller.pages.isNotEmpty()) controller.pages.removeAt(controller.pages.lastIndex) else onDismissRequest() }
         // A touch outside the panel closes the menu right when the finger lands, and is not passed on.
         Box(
             Modifier.fillMaxSize().pointerInput(Unit) {
@@ -215,6 +231,8 @@ private fun MenuPanel(
                 scaleY = p
                 transformOrigin = origin
             }
+            // Going into a submenu or back changes the size of the card: it follows on a critically damped spring.
+            .animateContentSize(spring(dampingRatio = 1f, stiffness = response(0.25f)))
             .widthIn(min = 168.dp, max = 256.dp)
             .width(IntrinsicSize.Max)
             // The whole panel follows a dragging finger with the rubber-band physics (no shrink: the real panel only lights up).
@@ -273,8 +291,87 @@ private fun MenuPanel(
                 }
             }
             .padding(vertical = 8.dp),
-        content = menu,
+    ) {
+        // The rows of the page that shows; a different page starts at the top again.
+        val page = controller.pages.lastOrNull()
+        key(page) {
+            MenuScroller {
+                if (page == null) {
+                    menu()
+                } else {
+                    MenuBackRow(page.title) { controller.pages.remove(page) }
+                    page.content(this)
+                }
+            }
+        }
+    }
+}
+
+/** Rows that scroll when there are more than the screen holds, with the thin bar of a scrolling list at the right edge. */
+@Composable
+private fun MenuScroller(content: @Composable ColumnScope.() -> Unit) {
+    val colors = IrisTheme.colors
+    val scroll = rememberScrollState()
+    val moving = scroll.isScrollInProgress
+    val barAlpha by animateFloatAsState(
+        if (moving) 1f else 0f,
+        if (moving) tween(80) else tween(500, delayMillis = 450),
+        label = "menuBar",
     )
+    val barColor = colors.content
+    Column(
+        Modifier
+            .drawWithContent {
+                drawContent()
+                val max = scroll.maxValue
+                if (barAlpha > 0.01f && max > 0) {
+                    val view = size.height
+                    val barHeight = (view * view / (view + max)).coerceAtLeast(24.dp.toPx())
+                    val top = scroll.value.toFloat() / max * (view - barHeight)
+                    val width = 3.dp.toPx()
+                    drawRoundRect(
+                        barColor.copy(alpha = 0.32f * barAlpha),
+                        topLeft = Offset(size.width - width - 3.dp.toPx(), top),
+                        size = Size(width, barHeight),
+                        cornerRadius = CornerRadius(width / 2f),
+                    )
+                }
+            }
+            .verticalScroll(scroll),
+        content = content,
+    )
+}
+
+/** The top row of a submenu: back arrow and the name of the submenu. Choosing it goes back one level. */
+@Composable
+private fun MenuBackRow(title: String, onBack: () -> Unit) {
+    val colors = IrisTheme.colors
+    val controller = LocalMenuController.current
+    val key = remember { Any() }
+    val currentBack by rememberUpdatedState(onBack)
+    if (controller != null) {
+        DisposableEffect(controller, key) {
+            controller.register(key, closes = false) { currentBack() }
+            onDispose { controller.unregister(key) }
+        }
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .onGloballyPositioned { coordinates ->
+                val panel = controller?.panel
+                if (controller != null && panel != null && panel.isAttached) {
+                    controller.setBounds(key, panel.localBoundingBoxOf(coordinates))
+                }
+            }
+            .defaultMinSize(minHeight = 40.dp)
+            .padding(start = 14.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        IrisIcon(IrisIcons.Back, null, tint = colors.contentSecondary, size = 24.dp)
+        IrisText(title, Modifier.weight(1f), style = IrisTheme.typography.menuItem, color = colors.contentSecondary)
+    }
 }
 
 @Composable
@@ -322,14 +419,70 @@ fun IrisMenuItem(
     icon: ImageVector? = null,
     checked: Boolean = false,
     destructive: Boolean = false,
+    /** A disabled row is dimmed and cannot be chosen; the finger slides over it without lighting it. */
+    enabled: Boolean = true,
+) {
+    MenuRow(text, onClick, modifier, icon, checked, destructive, enabled, trailing = null, closes = true)
+}
+
+/**
+ * A row that opens a submenu: the rows of [content] replace the rows of the menu (under a back row with [text]) and the card
+ * changes size to fit them. The back button or the back row return to the menu; choosing a row of the submenu closes the
+ * whole menu like any other row. Submenus can be nested.
+ */
+@Composable
+fun IrisMenuSubmenu(
+    text: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    enabled: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val controller = LocalMenuController.current
+    val currentContent by rememberUpdatedState(content)
+    MenuRow(
+        text,
+        onClick = { controller?.pages?.add(MenuController.Page(text) { currentContent() }) },
+        modifier = modifier,
+        icon = icon,
+        checked = false,
+        destructive = false,
+        enabled = enabled,
+        trailing = { IrisIcon(IrisIcons.ChevronRight, null, tint = IrisTheme.colors.contentTertiary, size = 20.dp) },
+        closes = false,
+    )
+}
+
+/** A small grey line of text above rows, for a hint or the name of a group. It cannot be chosen. */
+@Composable
+fun IrisMenuHeader(text: String, modifier: Modifier = Modifier) {
+    IrisText(
+        text,
+        modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp),
+        style = IrisTheme.typography.caption,
+        color = IrisTheme.colors.contentSecondary,
+    )
+}
+
+@Composable
+private fun MenuRow(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    icon: ImageVector?,
+    checked: Boolean,
+    destructive: Boolean,
+    enabled: Boolean,
+    trailing: (@Composable () -> Unit)?,
+    closes: Boolean,
 ) {
     val colors = IrisTheme.colors
     val controller = LocalMenuController.current
     val key = remember { Any() }
     val currentOnClick by rememberUpdatedState(onClick)
-    if (controller != null) {
-        DisposableEffect(controller, key) {
-            controller.register(key) { currentOnClick() }
+    if (controller != null && enabled) {
+        DisposableEffect(controller, key, closes) {
+            controller.register(key, closes) { currentOnClick() }
             onDispose { controller.unregister(key) }
         }
     }
@@ -337,6 +490,7 @@ fun IrisMenuItem(
     Row(
         modifier
             .fillMaxWidth()
+            .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
             .onGloballyPositioned { coordinates ->
                 val panel = controller?.panel
                 if (controller != null && panel != null && panel.isAttached) {
@@ -353,6 +507,10 @@ fun IrisMenuItem(
         if (checked) {
             Spacer(Modifier.width(8.dp))
             IrisIcon(IrisIcons.Check, null, tint = tint, size = 24.dp)
+        }
+        if (trailing != null) {
+            Spacer(Modifier.width(4.dp))
+            trailing()
         }
     }
 }
