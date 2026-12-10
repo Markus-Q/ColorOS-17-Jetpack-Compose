@@ -7,7 +7,6 @@ enum class CatalogSection(val title: String) {
     Content("Content"),
     Popups("Popups"),
     Effects("Effects"),
-    Examples("Example screens"),
 }
 
 /** Every screen of the catalog, grouped by section. The order here is the order on the home screen. */
@@ -55,7 +54,4 @@ enum class CatalogDestination(val section: CatalogSection, val title: String) {
     Metaball(CatalogSection.Effects, "Metaball"),
     SoftShadow(CatalogSection.Effects, "Soft shadow"),
 
-    PreferencesExample(CatalogSection.Examples, "Preferences"),
-    HabitsExample(CatalogSection.Examples, "Habits"),
-    TypeScale(CatalogSection.Examples, "Type scale"),
 }

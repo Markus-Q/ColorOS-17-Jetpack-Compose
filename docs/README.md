@@ -18,7 +18,7 @@ to use the kit and what is in it.
 | | |
 | --- | --- |
 | [Theming](theming.md) | Colors, text styles, shapes, motion and icons; dark and light; how to change them |
-| [Touch, drag, haptics and overscroll](touch-and-drag.md) | The ColorOS touch animation, which elements drag and why, free drag and re-ordering, glows, haptic events, the bounce at the end of lists |
+| [Touch, drag, haptics and overscroll](touch-and-drag.md) | The ColorOS touch animation, which elements drag and why, re-ordering, glows, haptic events, the bounce at the end of lists |
 | [Glass and blur](glass-and-blur.md) | The material of the bottom pill, popups, dialogs and sheets: how to put it on your own surfaces |
 | [Navigation](navigation.md) | Scaffolds, collapsing large title, top bar, bottom pill, segmented tabs, page transitions and the back swipe |
 | [Popups](popups.md) | Dialogs, bottom sheets and popup menus |

@@ -14,7 +14,7 @@
 - No AGSL (`RuntimeShader`, API 33), no `RenderEffect` outside the glass code, no `Modifier.blur`, no `Modifier.shadow(ambientColor / spotColor)` for looks (those colors
   are API 28). Draw with `Canvas`, `Brush` (linear, radial, sweep), `Path` and layers instead.
 - A soft shadow is layered outlines: `Modifier.softShadow`. A soft edge on a sweep gradient is a radial mask with `BlendMode.DstIn` on an offscreen layer (see `IrisMusicProgress`).
-- A neck between two shapes is a rolling circle (fillet), not a Bezier curve: see `MetaballShape` for the geometry.
+- `MetaballShape` is the zero line of a smoothly blended distance field, traced into a plain path: real metaball look (the bodies bulge towards each other, the neck thins and tears), no shader or render effect, so it works on every supported version.
 - If a call needs a newer API, guard it with `Build.VERSION.SDK_INT` and make the older branch look intentional, not broken. Say so in the KDoc.
 - Do not add a dependency just for an effect. The kit depends on Compose and AndroidX core only.
 

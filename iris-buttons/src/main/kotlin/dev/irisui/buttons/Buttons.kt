@@ -24,9 +24,9 @@ import dev.irisui.core.IrisIcon
 import dev.irisui.core.IrisIcons
 import dev.irisui.core.IrisText
 import dev.irisui.core.IrisTheme
+import dev.irisui.effects.buttonRim
 import dev.irisui.effects.IrisHaptic
 import dev.irisui.effects.GlassDefaults
-import dev.irisui.effects.TouchMotionDefaults
 import dev.irisui.effects.irisClickable
 import dev.irisui.effects.glass
 import dev.irisui.effects.persistentGlow
@@ -52,7 +52,8 @@ internal fun fabGradient(color: Color): Brush {
 }
 
 /**
- * Filled accent pill with the persistent colored glow underneath. Like every ColorOS button it
+ * Filled accent pill, without any light underneath (ColorOS has none under its large buttons). [glow] is the light that
+ * follows the finger while it is pressed. Like every ColorOS button it
  * shrinks while held, follows a dragging finger with rubber-band resistance and springs back
  * with an overshoot.
  */
@@ -75,13 +76,12 @@ fun IrisPrimaryButton(
             .touchMotion(
                 enabled = enabled,
                 shape = shape,
-                highlight = TouchMotionDefaults.AccentHighlight,
-                highlightAlpha = TouchMotionDefaults.AccentHighlightAlpha,
+                highlightAlpha = 0f,
             )
-            .then(if (glow && enabled) Modifier.persistentGlow(color, alpha = 0.55f) else Modifier)
             .clip(shape)
             .background(accentGradient(color))
-            .touchGlow(color = colors.onAccent.copy(alpha = 0.28f))
+            .buttonRim(shape, 0.32f)
+            .touchGlow(strength = 0.28f, enabled = enabled && glow)
             .irisClickable(onClick, enabled)
             .padding(horizontal = 28.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
@@ -109,10 +109,11 @@ fun IrisSecondaryButton(
         modifier
             .defaultMinSize(minHeight = 50.dp)
             .alpha(if (enabled) 1f else 0.4f)
-            .touchMotion(enabled = enabled, shape = shape, highlight = contentColor)
+            .touchMotion(enabled = enabled, shape = shape, highlightAlpha = 0f)
             .clip(shape)
             .background(containerColor)
-            .touchGlow(color = contentColor.copy(alpha = 0.14f))
+            .buttonRim(shape, if (IrisTheme.colors.isDark) 0.14f else 0.8f)
+            .touchGlow(strength = 0.14f, enabled = enabled)
             .irisClickable(onClick, enabled)
             .padding(horizontal = 28.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
@@ -172,19 +173,19 @@ fun IrisIconButton(
             // Same material as the toolbar of the real apps (over black: #1E1E1E); only a very faint rim (4.5 %).
             .glass(shape, GlassDefaults.toolbarButton())
             .clip(shape)
-            .touchGlow(color = colors.content.copy(alpha = 0.135f), radius = 140.dp)
+            .touchGlow(strength = 0.135f, radius = 140.dp)
 
         IconButtonStyle.Filled -> base
             .touchMotion(
                 enabled = enabled,
                 shape = shape,
-                highlight = TouchMotionDefaults.AccentHighlight,
-                highlightAlpha = TouchMotionDefaults.AccentHighlightAlpha,
+                highlightAlpha = 0f,
             )
             .persistentGlow(colors.accent, spread = 18.dp, offsetY = 4.dp, alpha = 0.5f)
             .clip(shape)
             .background(fabGradient(colors.accent))
-            .touchGlow(color = colors.onAccent.copy(alpha = 0.28f), radius = 50.dp)
+            .buttonRim(shape, 0.32f)
+            .touchGlow(strength = 0.28f, radius = 50.dp)
 
         IconButtonStyle.Plain -> base
             .touchMotion(enabled = enabled, shape = shape, highlight = colors.content)
@@ -221,14 +222,14 @@ fun IrisRoundPlusButton(
             .touchMotion(
                 shape = shape,
                 cancelOnLeave = false,
-                highlight = TouchMotionDefaults.AccentHighlight,
-                highlightAlpha = TouchMotionDefaults.AccentHighlightAlpha,
+                highlightAlpha = 0f,
             )
             // The real glow is a short, narrow ellipse right under the button: 0.3 alpha at the bottom edge, gone after about 8 dp.
             .persistentGlow(color, spread = 10.dp, offsetY = 2.dp, alpha = 0.34f, halfWidth = 21.dp * (size.value / 56f))
             .clip(shape)
             .background(fabGradient(color))
-            .touchGlow(color = colors.onAccent.copy(alpha = 0.3f), radius = 70.dp)
+            .buttonRim(shape, 0.32f)
+            .touchGlow(strength = 0.3f, radius = 70.dp)
             // The Clock add button is one of the few things that vibrate on tap.
             .irisClickable(onClick, haptic = IrisHaptic.Tap),
         contentAlignment = Alignment.Center,

@@ -33,7 +33,7 @@ enum class IrisHaptic {
     /** A selection changed (tab, segment, reorder slot). */
     Selection,
 
-    /** A fling hit the end of a list, or a pulled-out list was let go (the tick of the edge). */
+    /** A fling hit the end of a list, or a pulled-out list was let go: plays exactly like [Tick]. */
     Edge,
     Confirm,
     Reject,
@@ -135,6 +135,8 @@ class AndroidColorOSHaptics(
     }
 
     override fun perform(event: IrisHaptic) {
+        // The edge of a list feels exactly like the tick of a scrolling picker, so it is the same event.
+        val event = if (event == IrisHaptic.Edge) IrisHaptic.Tick else event
         if (!enabled) return
         when (source) {
             HapticSource.ColorOS ->
@@ -149,7 +151,7 @@ class AndroidColorOSHaptics(
         val constant = when (event) {
             IrisHaptic.Tap, IrisHaptic.ToggleOn, IrisHaptic.ToggleOff, IrisHaptic.Confirm ->
                 IrisHapticConstants.GRANULAR_SHORT_VIBRATE
-            IrisHaptic.Tick, IrisHaptic.Selection, IrisHaptic.Edge -> IrisHapticConstants.EDGE_LIST_VIBRATE
+            IrisHaptic.Tick, IrisHaptic.Selection -> IrisHapticConstants.EDGE_LIST_VIBRATE
             IrisHaptic.SliderStep -> IrisHapticConstants.STEPPING_SHORT_VIBRATE
             else -> return false
         }

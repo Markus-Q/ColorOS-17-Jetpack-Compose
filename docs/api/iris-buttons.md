@@ -8,7 +8,8 @@ Package `dev.irisui.buttons`. Primary, secondary, icon, round plus, text.
 
 ### IrisPrimaryButton
 
-Filled accent pill with the persistent colored glow underneath. Like every ColorOS button it
+Filled accent pill, without any light underneath (ColorOS has none under its large buttons). `glow` is the light that
+follows the finger while it is pressed. Like every ColorOS button it
 shrinks while held, follows a dragging finger with rubber-band resistance and springs back
 with an overshoot.
 
@@ -25,7 +26,7 @@ fun IrisPrimaryButton(
 )
 ```
 
-<sub>Source: [Buttons.kt:60](../../iris-buttons/src/main/kotlin/dev/irisui/buttons/Buttons.kt#L60)</sub>
+<sub>Source: [Buttons.kt:61](../../iris-buttons/src/main/kotlin/dev/irisui/buttons/Buttons.kt#L61)</sub>
 
 ### IrisSecondaryButton
 
@@ -59,7 +60,7 @@ enum class IconButtonStyle {
 }
 ```
 
-<sub>Source: [Buttons.kt:131](../../iris-buttons/src/main/kotlin/dev/irisui/buttons/Buttons.kt#L131)</sub>
+<sub>Source: [Buttons.kt:132](../../iris-buttons/src/main/kotlin/dev/irisui/buttons/Buttons.kt#L132)</sub>
 
 ### IrisIconButton
 
@@ -81,7 +82,7 @@ fun IrisIconButton(
 )
 ```
 
-<sub>Source: [Buttons.kt:148](../../iris-buttons/src/main/kotlin/dev/irisui/buttons/Buttons.kt#L148)</sub>
+<sub>Source: [Buttons.kt:149](../../iris-buttons/src/main/kotlin/dev/irisui/buttons/Buttons.kt#L149)</sub>
 
 ### IrisRoundPlusButton
 
@@ -101,7 +102,7 @@ fun IrisRoundPlusButton(
 )
 ```
 
-<sub>Source: [Buttons.kt:208](../../iris-buttons/src/main/kotlin/dev/irisui/buttons/Buttons.kt#L208)</sub>
+<sub>Source: [Buttons.kt:209](../../iris-buttons/src/main/kotlin/dev/irisui/buttons/Buttons.kt#L209)</sub>
 
 ### IrisTextButton
 
@@ -118,7 +119,7 @@ fun IrisTextButton(
 )
 ```
 
-<sub>Source: [Buttons.kt:242](../../iris-buttons/src/main/kotlin/dev/irisui/buttons/Buttons.kt#L242)</sub>
+<sub>Source: [Buttons.kt:243](../../iris-buttons/src/main/kotlin/dev/irisui/buttons/Buttons.kt#L243)</sub>
 
 ## Fab.kt
 

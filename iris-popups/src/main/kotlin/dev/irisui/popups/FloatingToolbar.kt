@@ -95,7 +95,7 @@ fun IrisFloatingToolbar(
                 .touchMotion(shape = shape, yieldToConsumers = false, highlightAlpha = 0f)
                 .glass(shape, GlassDefaults.bottomBar(), backdrop)
                 .clip(shape)
-                .touchGlow(color = colors.content.copy(alpha = 0.135f), radius = 140.dp)
+                .touchGlow(strength = 0.135f, radius = 140.dp)
                 .padding(horizontal = ToolbarInset),
         ) {
             shown.forEach { action -> ToolbarItem(action.label, action.icon, action.enabled, action.destructive, Modifier, action.onClick) }

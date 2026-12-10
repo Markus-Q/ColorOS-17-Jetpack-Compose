@@ -71,22 +71,7 @@ inside it and every scrolling parent let go, so a list does not scroll while a b
 the handlers inside the element have had their say (a slider or a switch that drags its own thumb keeps the touch), and
 before the parents get it. With `claimAxes = TouchDragAxes.None` the element leaves every drag to whoever else wants it.
 
-## Free drag and re-ordering
-
-<img src="media/drag-free-reorder.gif" width="240" alt="Free drag and re-order" align="right">
-
-`Modifier.physicsDrag` makes any element draggable in every direction with a rubber band past `maxDistance`, a lift while it
-is held, a tilt from the drag direction and a springy return; haptics fire on grab and drop:
-
-```kotlin
-Box(
-    Modifier
-        .physicsDrag(maxDistance = 140.dp, liftScale = 1.06f, maxTilt = 9f)
-        .size(120.dp)
-        .clip(IrisTheme.shapes.card)
-        .background(IrisTheme.colors.accent),
-)
-```
+## Re-ordering
 
 `ReorderableColumn` re-orders items by dragging their handle: the others shift out of the way on springs, the dragged item
 lifts and settles into its slot on release.
@@ -106,7 +91,7 @@ ReorderableColumn(
 
 ## Glows
 
-* `Modifier.touchGlow(color, radius)`: a soft light that follows the finger inside the element and fades out after the
+* `Modifier.touchGlow(strength, radius)`: a white light that raises contrast and saturation, that follows the finger inside the element and fades out after the
   release (the glow of the Clock bottom pill by default: 13.5 % white, about 140 dp). Apply `clip(shape)` before it. It only
   observes touches.
 * `Modifier.persistentGlow(color, spread, offsetY, alpha, intensity)`: the always-on colored light under a button (round

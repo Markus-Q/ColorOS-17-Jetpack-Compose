@@ -231,11 +231,11 @@ class IrisMotion(
     val fadeDurationMillis: Int = 180,
 ) {
     // Spring of a page push (new page in, old page out).
-    fun <T> pageSpec(): FiniteAnimationSpec<T>
+    fun pageSpec(): FiniteAnimationSpec<Float>
     // Spring of a page pop (top page out, page underneath back in).
-    fun <T> pagePopSpec(): FiniteAnimationSpec<T>
+    fun pagePopSpec(): FiniteAnimationSpec<Float>
     // Spring after the finger lets go of the back gesture.
-    fun <T> pageGestureSpec(): FiniteAnimationSpec<T>
+    fun pageGestureSpec(): FiniteAnimationSpec<Float>
     fun <T> fade(): FiniteAnimationSpec<T>
 }
 ```
@@ -261,22 +261,23 @@ class SmoothRoundedCornerShape(
 ) : Shape
 ```
 
-<sub>Source: [IrisShapes.kt:25](../../iris-core/src/main/kotlin/dev/irisui/core/IrisShapes.kt#L25)</sub>
+<sub>Source: [IrisShapes.kt:28](../../iris-core/src/main/kotlin/dev/irisui/core/IrisShapes.kt#L28)</sub>
 
 ### SmoothPillShape
 
-Pill with full round ends whose curvature grows smoothly: a plain `RoundedCornerShape(percent = 50)` is tangent to the
-straight edge, but its curvature jumps from 0 to 1 / radius right at the join, and the eye sees a faint corner there.
-The ends of this shape are the continuous (squircle) corner with a small `smoothing`: the corner radius is half the
-short side divided by `1 + smoothing`, so the smoothed corners just meet in the middle of the end. With 0.08 the
-outline stays within 1.5 px of a circle on a 56 dp pill, but there is no visible join. 0 gives circular ends.
+Pill with exactly round ends and no visible join. A plain `RoundedCornerShape(percent = 50)` is a circle that meets the
+straight edge with a jump in curvature (0 to 1 / radius), and the eye sees a faint corner there. Here the curvature
+grows smoothly over the first `smoothing` radii of the end cap (smoothstep ramp) and then stays constant, so the cap
+is a true circular arc over most of its length and the join is invisible. 0 gives plain circular ends. The default
+was fitted to the outline of a ColorOS pill measured pixel by pixel (within 0.01 radius).
+A square box gives a perfect circle, a box between square and pill gets a shorter ramp so the cap always fits.
 
 ```kotlin
 @Immutable
-class SmoothPillShape(private val smoothing: Float = 0.08f) : Shape
+class SmoothPillShape(private val smoothing: Float = 1.0f) : Shape
 ```
 
-<sub>Source: [IrisShapes.kt:125](../../iris-core/src/main/kotlin/dev/irisui/core/IrisShapes.kt#L125)</sub>
+<sub>Source: [IrisShapes.kt:129](../../iris-core/src/main/kotlin/dev/irisui/core/IrisShapes.kt#L129)</sub>
 
 ### IrisShapes
 
@@ -288,7 +289,7 @@ class IrisShapes(
     val small: Shape = SmoothRoundedCornerShape(10.dp),
     val field: Shape = SmoothRoundedCornerShape(16.dp),
     val card: Shape = SmoothRoundedCornerShape(20.dp, smoothing = 0.55f),
-    val popup: Shape = SmoothRoundedCornerShape(23.dp),
+    val popup: Shape = SmoothRoundedCornerShape(28.dp),
     val dialog: Shape = SmoothRoundedCornerShape(30.dp),
     val sheet: Shape = SmoothRoundedCornerShape(32.dp, 32.dp, 0.dp, 0.dp),
     /** Fully rounded with smooth ends (bottom nav pill, buttons, tabs, search bar); round buttons are circles. */
@@ -296,7 +297,7 @@ class IrisShapes(
 )
 ```
 
-<sub>Source: [IrisShapes.kt:139](../../iris-core/src/main/kotlin/dev/irisui/core/IrisShapes.kt#L139)</sub>
+<sub>Source: [IrisShapes.kt:259](../../iris-core/src/main/kotlin/dev/irisui/core/IrisShapes.kt#L259)</sub>
 
 ## IrisTheme.kt
 
@@ -477,11 +478,16 @@ class IrisTypography(
 
 ### MetaballShape
 
-Two bodies side by side that melt into each other: a long pill on the left (a search bar) and a circle on the right (the
-button that leaves it), as high as the shape is high. `gap` is the free space between them: at 0 they are one pill; as it
-grows the pill pinches in at the join and a neck stretches between the two bodies; at `reach` the neck tears and they are
-two separate shapes. The neck is the rolling-ball fillet of the two ends (a circular arc that touches both bodies
-smoothly), so it has no corner anywhere and the waist narrows evenly to nothing.
+Two bodies side by side that melt into each other like real metaballs: a long pill on the left (a search bar) and a
+circle on the right (the button that leaves it), as high as the shape is high. `gap` is how far the circle has moved away:
+at 0 they are one pill; as it grows the circle leaves the pill, the two bodies bulge towards each other, a neck stretches
+between them and gets thinner and thinner; shortly before `reach` the neck tears, the two tips pull back, and at `reach` they are a plain pill and a circle.
+
+The outline is the zero line of a smoothly blended distance field (the smooth union of a pill and a circle), followed
+point by point and returned as a plain `Path`. That needs no shader and no render effect, so it looks the same on every
+Android version the kit supports (API 26 and up), is sharp at any size, and can be used with `clip`, `background` and
+`softShadow` like any other `Shape`. The blend widens with the distance, so the bodies are exact while they are far apart
+or merged and only deform where they pull on each other.
 
 The shape is laid out left to right; the circle always sits at the right edge of the area, the pill shrinks to make room.
 
@@ -490,7 +496,7 @@ The shape is laid out left to right; the circle always sits at the right edge of
 class MetaballShape(private val gap: Dp, private val reach: Dp = 24.dp) : Shape
 ```
 
-<sub>Source: [MetaballShape.kt:30](../../iris-core/src/main/kotlin/dev/irisui/core/MetaballShape.kt#L30)</sub>
+<sub>Source: [MetaballShape.kt:36](../../iris-core/src/main/kotlin/dev/irisui/core/MetaballShape.kt#L36)</sub>
 
 ## Overlay.kt
 

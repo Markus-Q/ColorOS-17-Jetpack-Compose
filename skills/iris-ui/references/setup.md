@@ -40,7 +40,7 @@ sets the system bar icon colors. Without it dialogs, sheets and menus are compos
 | Package | Contents |
 | --- | --- |
 | `dev.irisui.core` | `IrisTheme`, `IrisColors`, `IrisTypography`, `IrisShapes` (`SmoothRoundedCornerShape`, `SmoothPillShape`, `MetaballShape`), `IrisMotion`, `IrisIcons`, `IrisText`, `IrisIcon` |
-| `dev.irisui.effects` | `glass` / `Backdrop`, `touchMotion`, `touchGlow`, `persistentGlow`, `softShadow`, `physicsDrag`, haptics, overscroll |
+| `dev.irisui.effects` | `glass` / `Backdrop`, `touchMotion`, `touchGlow`, `persistentGlow`, `softShadow`, `ReorderableColumn`, haptics, overscroll |
 | `dev.irisui.navigation` | `IrisScaffold`, `IrisLargeTitleScaffold`, `IrisTopBar`, `IrisBottomNavPill`, `IrisSegmentedTabs`, `IrisPageHost` / `PageStack`, chips |
 | `dev.irisui.buttons` | primary / secondary / text / icon buttons, `IrisRoundPlusButton`, `IrisFab` |
 | `dev.irisui.inputs` | switch, slider, text fields, search bar, checkbox, radio, progress, `IrisMusicProgress`, `IrisMessageInputBar` |

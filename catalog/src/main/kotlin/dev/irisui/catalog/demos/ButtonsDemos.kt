@@ -29,7 +29,7 @@ import dev.irisui.effects.rememberBackdrop
 
 @Composable
 fun PrimaryButtonDemo(onBack: () -> Unit) {
-    DemoPage("Primary button", onBack, subtitle = "Accent pill with a glow that is always on") {
+    DemoPage("Primary button", onBack, subtitle = "Accent pill that lights up under your finger") {
         demoSection("Default") {
             IrisPrimaryButton("Continue", onClick = {}, modifier = Modifier.fillMaxWidth())
         }

@@ -44,17 +44,24 @@ class IrisMotion(
     val pagePushDimDelayMillis: Int = 30,
     val fadeDurationMillis: Int = 180,
 ) {
+    /**
+     * The page progress runs from 0 to 1 over the whole screen width, so the default threshold of a spring (0.01) would stop
+     * it about 12 px before the end and snap the page into place. This one is a fraction of a pixel.
+     */
+    private val PageThreshold = 0.0002f
+
     private fun response(seconds: Float) = (2.0 * Math.PI / seconds).let { (it * it).toFloat() }
 
     /** Spring of a page push (new page in, old page out). */
-    fun <T> pageSpec(): FiniteAnimationSpec<T> = spring(dampingRatio = pageDamping, stiffness = response(pageResponseSeconds))
+    fun pageSpec(): FiniteAnimationSpec<Float> =
+        spring(dampingRatio = pageDamping, stiffness = response(pageResponseSeconds), visibilityThreshold = PageThreshold)
 
     /** Spring of a page pop (top page out, page underneath back in). */
-    fun <T> pagePopSpec(): FiniteAnimationSpec<T> =
-        spring(dampingRatio = pagePopDamping, stiffness = response(pagePopResponseSeconds))
+    fun pagePopSpec(): FiniteAnimationSpec<Float> =
+        spring(dampingRatio = pagePopDamping, stiffness = response(pagePopResponseSeconds), visibilityThreshold = PageThreshold)
 
     /** Spring after the finger lets go of the back gesture. */
-    fun <T> pageGestureSpec(): FiniteAnimationSpec<T> =
-        spring(dampingRatio = 1f, stiffness = response(pageGestureResponseSeconds))
+    fun pageGestureSpec(): FiniteAnimationSpec<Float> =
+        spring(dampingRatio = 1f, stiffness = response(pageGestureResponseSeconds), visibilityThreshold = PageThreshold)
     fun <T> fade(): FiniteAnimationSpec<T> = tween(fadeDurationMillis, easing = IrisEasing.Standard)
 }

@@ -89,6 +89,8 @@ data class GlassStyle(
     val rimHighlight: Color = Color.Transparent,
     val rimShade: Color = Color.Transparent,
     val rimWidth: Dp = 1.dp,
+    /** How far the rim runs down from the top and up from the bottom; unspecified: 30 % of the height each. */
+    val rimReach: Dp = Dp.Unspecified,
     /**
      * Soft light that spills inwards from the edge of the glass (white with a small alpha). It is strongest at the
      * bottom edge ([edgeGlowBottom]) and weaker at the top ([edgeGlowTop]); the two colours are blended in between and
@@ -141,7 +143,7 @@ object GlassDefaults {
 }
 ```
 
-<sub>Source: [Backdrop.kt:174](../../iris-effects/src/main/kotlin/dev/irisui/effects/Backdrop.kt#L174)</sub>
+<sub>Source: [Backdrop.kt:176](../../iris-effects/src/main/kotlin/dev/irisui/effects/Backdrop.kt#L176)</sub>
 
 ### Modifier.glass
 
@@ -158,54 +160,23 @@ fun Modifier.glass(
 ): Modifier
 ```
 
-<sub>Source: [Backdrop.kt:278](../../iris-effects/src/main/kotlin/dev/irisui/effects/Backdrop.kt#L278)</sub>
+<sub>Source: [Backdrop.kt:280](../../iris-effects/src/main/kotlin/dev/irisui/effects/Backdrop.kt#L280)</sub>
+
+## ButtonRim.kt
+
+### Modifier.buttonRim
+
+The lit edge of a ColorOS button: a soft light along the bottom edge and a fainter one along the top, nothing at the
+sides. It fades inwards without a second line and is equally thick on every size of button. Put it after `clip(shape)` and `background(...)`; the clip keeps the
+outer half of the strokes away. `strength` is the opacity at the very bottom edge.
+
+```kotlin
+fun Modifier.buttonRim(shape: Shape, strength: Float = 0.28f): Modifier
+```
+
+<sub>Source: [ButtonRim.kt:23](../../iris-effects/src/main/kotlin/dev/irisui/effects/ButtonRim.kt#L23)</sub>
 
 ## DragPhysics.kt
-
-### PhysicsDragState
-
-State of a freely draggable element. It follows the finger with rubber band resistance,
-leans into the movement, lifts while held and springs back with the release velocity.
-
-```kotlin
-@Stable
-class PhysicsDragState internal constructor(private val scope: CoroutineScope) {
-    val offset
-    val scale
-    val rotation
-    var isDragging
-}
-```
-
-<sub>Source: [DragPhysics.kt:48](../../iris-effects/src/main/kotlin/dev/irisui/effects/DragPhysics.kt#L48)</sub>
-
-### rememberPhysicsDragState
-
-Remembers the `PhysicsDragState` of one element that uses `physicsDrag`.
-
-```kotlin
-@Composable
-fun rememberPhysicsDragState(): PhysicsDragState
-```
-
-<sub>Source: [DragPhysics.kt:92](../../iris-effects/src/main/kotlin/dev/irisui/effects/DragPhysics.kt#L92)</sub>
-
-### Modifier.physicsDrag
-
-Makes the element draggable in any direction with physics: rubber band past `maxDistance`,
-a lift while held, tilt from the drag direction and a springy return. Haptics fire on grab and drop.
-
-```kotlin
-@Composable
-fun Modifier.physicsDrag(
-    state: PhysicsDragState = rememberPhysicsDragState(),
-    maxDistance: Dp = 140.dp,
-    liftScale: Float = 1.06f,
-    maxTilt: Float = 9f,
-): Modifier
-```
-
-<sub>Source: [DragPhysics.kt:102](../../iris-effects/src/main/kotlin/dev/irisui/effects/DragPhysics.kt#L102)</sub>
 
 ### ReorderableColumn
 
@@ -223,7 +194,33 @@ fun <T> ReorderableColumn(
 )
 ```
 
-<sub>Source: [DragPhysics.kt:148](../../iris-effects/src/main/kotlin/dev/irisui/effects/DragPhysics.kt#L148)</sub>
+<sub>Source: [DragPhysics.kt:47](../../iris-effects/src/main/kotlin/dev/irisui/effects/DragPhysics.kt#L47)</sub>
+
+## Fling.kt
+
+### rememberIrisFlingBehavior
+
+The coasting of a ColorOS list after the finger has let go. The platform fling of Compose is a spline that glides far
+and long; ColorOS lists stop sooner and softer, and the distance does not grow in proportion to the speed.
+
+It is planned in two passes, then played back along a fixed curve (`FlingPlan`):
+
+ 1. A friction decay is stepped frame by frame until a frame moves less than 0.2 to 0.35 px (or the speed is under
+    5 px/s). That gives a raw distance and duration, which are then shortened for fast flings and lengthened for slow
+    ones.
+ 2. The position over time is `distance * f(t / duration)`, where `f` is the response of an overdamped second-order
+    system whose initial slope follows the speed. The place where it stops is found by stepping that curve the same
+    way as in the first pass.
+
+Running into the end of the list stops the coasting on that frame and returns the speed that is left, so the overscroll
+(`IrisOverscrollFactory`) can throw the content out with it.
+
+```kotlin
+@Composable
+fun rememberIrisFlingBehavior(): FlingBehavior
+```
+
+<sub>Source: [Fling.kt:32](../../iris-effects/src/main/kotlin/dev/irisui/effects/Fling.kt#L32)</sub>
 
 ## GlassMaterial.kt
 
@@ -306,6 +303,10 @@ The always-on colored light that sits under ColorOS buttons (round plus button, 
 button, glass icon buttons). Drawn behind the element, so give the parent some room and do
 not clip it. `intensity` is read while drawing, so animating it never recomposes.
 
+It is a colored shadow of the button: its lower half, pulled in at the ends, moved down and blurred. So it is strongest
+right under the lower edge, thins out towards both ends and does not show above the button. `spread` is how far it
+fades out, `offsetY` moves it further down.
+
 ```kotlin
 fun Modifier.persistentGlow(
     color: Color,
@@ -313,30 +314,33 @@ fun Modifier.persistentGlow(
     offsetY: Dp = 8.dp,
     alpha: Float = 0.6f,
     intensity: () -> Float = { 1f },
-    /** Half width of the glow; by default it follows the element width. */
+    /** Half width of the light; by default it is a little narrower than the element. */
     halfWidth: Dp? = null,
 ): Modifier
 ```
 
-<sub>Source: [Glow.kt:29](../../iris-effects/src/main/kotlin/dev/irisui/effects/Glow.kt#L29)</sub>
+<sub>Source: [Glow.kt:42](../../iris-effects/src/main/kotlin/dev/irisui/effects/Glow.kt#L42)</sub>
 
 ### Modifier.touchGlow
 
 Soft light that follows the finger inside the element while it is touched and fades out
 after release. Apply `clip(shape)` before this modifier so the light stays inside the shape.
-It only observes touches; it never consumes them. The defaults are the glow of the Clock
-bottom pill: 13.5 % white at the finger, fading out over about 140 dp.
+It only observes touches; it never consumes them.
+
+The light is always white, as in ColorOS: it raises contrast and saturation of what is under the finger (an overlay
+blend, from Android 10 on) and adds a little white on top, so that it also shows on black. The default `strength` and
+`radius` are those of the Clock bottom pill. Below Android 10 it is plain white.
 
 ```kotlin
 @Composable
 fun Modifier.touchGlow(
-    color: Color = Color.White.copy(alpha = 0.135f),
+    strength: Float = 0.135f,
     radius: Dp = 140.dp,
     enabled: Boolean = true,
 ): Modifier
 ```
 
-<sub>Source: [Glow.kt:66](../../iris-effects/src/main/kotlin/dev/irisui/effects/Glow.kt#L66)</sub>
+<sub>Source: [Glow.kt:101](../../iris-effects/src/main/kotlin/dev/irisui/effects/Glow.kt#L101)</sub>
 
 ## Haptics.kt
 
@@ -475,7 +479,7 @@ True on ColorOS / OxygenOS devices (OPPO, OnePlus, realme), which accept the Col
 fun isOplusDevice(): Boolean
 ```
 
-<sub>Source: [Haptics.kt:225](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L225)</sub>
+<sub>Source: [Haptics.kt:227](../../iris-effects/src/main/kotlin/dev/irisui/effects/Haptics.kt#L227)</sub>
 
 ## Overscroll.kt
 
@@ -581,7 +585,9 @@ fun ProgressiveBlur(
 
 A soft drop shadow that looks the same on every Android version from 26 on. It needs no shader, no blur effect and no
 system elevation: the shadow is the outline of `shape` drawn again and again, each time a little bigger and a little
-fainter, so that the layers add up to a smooth fall-off (`blur` wide) from the edge of the element outwards.
+fainter, so that the layers add up to a smooth fall-off. It starts inside the outline (up to half of `blur`) and ends
+`blur` outside it, so a shadow that is moved by `offsetY` stays soft and never shows as a second copy of the element.
+A dark shadow cannot be seen on a black background: in a dark theme it needs a lighter surface under it and more alpha.
 
 The shadow sits behind the element. With `cutOut` (the default) the area under the element is left free, so that the
 shadow does not darken a translucent surface such as glass; turn it off for opaque elements to save the clip.
@@ -601,7 +607,7 @@ fun Modifier.softShadow(
 ): Modifier
 ```
 
-<sub>Source: [SoftShadow.kt:34](../../iris-effects/src/main/kotlin/dev/irisui/effects/SoftShadow.kt#L34)</sub>
+<sub>Source: [SoftShadow.kt:38](../../iris-effects/src/main/kotlin/dev/irisui/effects/SoftShadow.kt#L38)</sub>
 
 ## TouchMotion.kt
 
@@ -622,7 +628,7 @@ class TouchSpring(val bounce: Float, val duration: Float) {
 }
 ```
 
-<sub>Source: [TouchMotion.kt:50](../../iris-effects/src/main/kotlin/dev/irisui/effects/TouchMotion.kt#L50)</sub>
+<sub>Source: [TouchMotion.kt:52](../../iris-effects/src/main/kotlin/dev/irisui/effects/TouchMotion.kt#L52)</sub>
 
 ### TouchDragAxes
 
@@ -637,7 +643,7 @@ enum class TouchDragAxes(internal val x: Boolean, internal val y: Boolean) {
 }
 ```
 
-<sub>Source: [TouchMotion.kt:58](../../iris-effects/src/main/kotlin/dev/irisui/effects/TouchMotion.kt#L58)</sub>
+<sub>Source: [TouchMotion.kt:60](../../iris-effects/src/main/kotlin/dev/irisui/effects/TouchMotion.kt#L60)</sub>
 
 ### TouchMotionDefaults
 
@@ -659,13 +665,14 @@ object TouchMotionDefaults {
     val RowHighlightOut
     // Neutral surfaces get this much white mixed in while pressed (26 -> 52 on the Clock pill).
     const val HighlightAlpha
-    // Accent-filled surfaces turn lighter and a bit more cyan (28,150,251 -> 42,189,253 on the Clock FAB).
+    // Accent-filled surfaces get richer and lighter: white in an overlay blend raises contrast and saturation (28,150,251 -> 42,189,253 on the Clock FAB).
     val AccentHighlight
-    const val AccentHighlightAlpha
+    // Below Android 10 there is no overlay blend, so less of the plain white is used.
+    val AccentHighlightAlpha: Float
 }
 ```
 
-<sub>Source: [TouchMotion.kt:66](../../iris-effects/src/main/kotlin/dev/irisui/effects/TouchMotion.kt#L66)</sub>
+<sub>Source: [TouchMotion.kt:68](../../iris-effects/src/main/kotlin/dev/irisui/effects/TouchMotion.kt#L68)</sub>
 
 ### TouchMotionMath
 
@@ -690,7 +697,7 @@ object TouchMotionMath {
 }
 ```
 
-<sub>Source: [TouchMotion.kt:128](../../iris-effects/src/main/kotlin/dev/irisui/effects/TouchMotion.kt#L128)</sub>
+<sub>Source: [TouchMotion.kt:135](../../iris-effects/src/main/kotlin/dev/irisui/effects/TouchMotion.kt#L135)</sub>
 
 ### TouchMotionState
 
@@ -712,7 +719,7 @@ class TouchMotionState internal constructor(private val scope: CoroutineScope) {
 }
 ```
 
-<sub>Source: [TouchMotion.kt:316](../../iris-effects/src/main/kotlin/dev/irisui/effects/TouchMotion.kt#L316)</sub>
+<sub>Source: [TouchMotion.kt:323](../../iris-effects/src/main/kotlin/dev/irisui/effects/TouchMotion.kt#L323)</sub>
 
 ### rememberTouchMotionState
 
@@ -724,7 +731,7 @@ follows the press) or to drive it yourself.
 fun rememberTouchMotionState(): TouchMotionState
 ```
 
-<sub>Source: [TouchMotion.kt:446](../../iris-effects/src/main/kotlin/dev/irisui/effects/TouchMotion.kt#L446)</sub>
+<sub>Source: [TouchMotion.kt:453](../../iris-effects/src/main/kotlin/dev/irisui/effects/TouchMotion.kt#L453)</sub>
 
 ### Modifier.touchMotion
 
@@ -773,5 +780,5 @@ fun Modifier.touchMotion(
 ): Modifier
 ```
 
-<sub>Source: [TouchMotion.kt:482](../../iris-effects/src/main/kotlin/dev/irisui/effects/TouchMotion.kt#L482)</sub>
+<sub>Source: [TouchMotion.kt:489](../../iris-effects/src/main/kotlin/dev/irisui/effects/TouchMotion.kt#L489)</sub>
 

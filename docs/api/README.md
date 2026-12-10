@@ -50,7 +50,7 @@ Theme, colors, typography, shapes, motion, icons, overlay host. Package `dev.iri
 | [`IrisEasing`](iris-core.md#iriseasing) | Easing curves used by the transitions of the kit. |
 | [`IrisMotion`](iris-core.md#irismotion) | Animation specs shared by every component so the whole kit moves the same way. |
 | [`SmoothRoundedCornerShape`](iris-core.md#smoothroundedcornershape) | Rounded rectangle with "continuous" (squircle) corners, the corner style ColorOS and iOS use. |
-| [`SmoothPillShape`](iris-core.md#smoothpillshape) | Pill with full round ends whose curvature grows smoothly: a plain `RoundedCornerShape(percent = 50)` is tangent to the straight edge, but its curvature jumps from 0 to 1 / radius right at the join, and the eye sees a faint corner there. |
+| [`SmoothPillShape`](iris-core.md#smoothpillshape) | Pill with exactly round ends and no visible join. |
 | [`IrisShapes`](iris-core.md#irisshapes) | Shape tokens. |
 | [`LocalColorOSColors`](iris-core.md#localcoloroscolors) | Colors of the current theme (the dark palette outside a `IrisTheme`); read them through `IrisTheme.colors`. |
 | [`LocalColorOSTypography`](iris-core.md#localcolorostypography) | Typography of the current theme; read it through `IrisTheme.typography`. |
@@ -62,7 +62,7 @@ Theme, colors, typography, shapes, motion, icons, overlay host. Package `dev.iri
 | [`IrisText`](iris-core.md#iristext) | Text that resolves its color from `LocalContentColor` and its style from the theme. |
 | [`IrisIcon`](iris-core.md#irisicon) | Vector icon tinted with `tint` (default: current content color). |
 | [`IrisTypography`](iris-core.md#iristypography) | Text styles. |
-| [`MetaballShape`](iris-core.md#metaballshape) | Two bodies side by side that melt into each other: a long pill on the left (a search bar) and a circle on the right (the button that leaves it), as high as the shape is high. |
+| [`MetaballShape`](iris-core.md#metaballshape) | Two bodies side by side that melt into each other like real metaballs: a long pill on the left (a search bar) and a circle on the right (the button that leaves it), as high as the shape is high. |
 | [`OverlayHost`](iris-core.md#overlayhost) | A "portal" layer for dialogs, sheets and popup menus. |
 | [`LocalOverlayHost`](iris-core.md#localoverlayhost) | The `OverlayHost` that popups register with; `null` outside a popup host, where popups are composed in place instead. |
 | [`OverlayHostLayer`](iris-core.md#overlayhostlayer) | Draws everything that popups registered with `host`. |
@@ -85,10 +85,9 @@ Blur backdrop, press, haptics, touch glow, persistent glow, drag physics. Packag
 | [`GlassStyle`](iris-effects.md#glassstyle) | Everything that makes up a glass surface: the `material` (blur plus colour layers, see `GlassMaterial`) and the edge decoration (rim light and the soft light along the inner bottom edge). |
 | [`GlassDefaults`](iris-effects.md#glassdefaults) | Ready-made `GlassStyle`s for the glass surfaces of ColorOS 17 (bottom pill, toolbar buttons, popup menu, dialog, bottom sheet, search bar) and builders for your own. |
 | [`Modifier.glass`](iris-effects.md#modifierglass) | Turns this element into a glass surface: it draws a blurred copy of `backdrop` clipped to `shape`, runs it through the colour layers of the material and adds a light rim. |
-| [`PhysicsDragState`](iris-effects.md#physicsdragstate) | State of a freely draggable element. |
-| [`rememberPhysicsDragState`](iris-effects.md#rememberphysicsdragstate) | Remembers the `PhysicsDragState` of one element that uses `physicsDrag`. |
-| [`Modifier.physicsDrag`](iris-effects.md#modifierphysicsdrag) | Makes the element draggable in any direction with physics: rubber band past `maxDistance`, a lift while held, tilt from the drag direction and a springy return. |
+| [`Modifier.buttonRim`](iris-effects.md#modifierbuttonrim) | The lit edge of a ColorOS button: a soft light along the bottom edge and a fainter one along the top, nothing at the sides. |
 | [`ReorderableColumn`](iris-effects.md#reorderablecolumn) | A column whose items can be re-ordered by dragging their `handle`. |
+| [`rememberIrisFlingBehavior`](iris-effects.md#rememberirisflingbehavior) | The coasting of a ColorOS list after the finger has let go. |
 | [`GlassLayer`](iris-effects.md#glasslayer) | One colour layer of a glass material. |
 | [`GlassMaterial`](iris-effects.md#glassmaterial) | The recipe of every glass surface of ColorOS 17, matched on a OnePlus 15: the backdrop is blurred with a Gaussian of `blur`, then passed through `layers`, each one a colour blended with its own blend mode. |
 | [`GlassMaterials`](iris-effects.md#glassmaterials) | The materials of ColorOS 17, matched on a OnePlus 15: view level materials (bars, buttons) and window level materials (popup menu, dialog, bottom sheet). |
@@ -147,7 +146,7 @@ Primary, secondary, icon, round plus, text. Package `dev.irisui.buttons`.
 
 | Declaration | What it is |
 | --- | --- |
-| [`IrisPrimaryButton`](iris-buttons.md#irisprimarybutton) | Filled accent pill with the persistent colored glow underneath. |
+| [`IrisPrimaryButton`](iris-buttons.md#irisprimarybutton) | Filled accent pill, without any light underneath (ColorOS has none under its large buttons). |
 | [`IrisSecondaryButton`](iris-buttons.md#irissecondarybutton) | Neutral pill for secondary actions. |
 | [`IconButtonStyle`](iris-buttons.md#iconbuttonstyle) | Look of a `IrisIconButton`: `Glass` is the round glass button of the top bars, `Filled` the accent coloured one with its glow, `Plain` is just the icon. |
 | [`IrisIconButton`](iris-buttons.md#irisiconbutton) | Round icon button (the round buttons of the top bar included). |
@@ -164,7 +163,7 @@ Switch, text field, search bar, checkbox, slider. Package `dev.irisui.inputs`.
 | [`IrisCheckbox`](iris-inputs.md#irischeckbox) | Rounded-square checkbox, 18 dp inside a 30 dp touch area, as in the selection mode of the stock apps: a 1.7 dp ring in the faint label color turns into an accent filled square with a white check that draws itself. |
 | [`IrisRadioButton`](iris-inputs.md#irisradiobutton) | Radio button: 20 dp. |
 | [`IrisMessageInputBar`](iris-inputs.md#irismessageinputbar) | The bar of a chat screen: a glass field that grows with what is typed (up to `maxLines`, then it scrolls), an optional `leading` slot in front of it (an attach button) and a round send button that appears as soon as there is something to send. |
-| [`IrisMusicProgress`](iris-inputs.md#irismusicprogress) | Progress bar of a player. |
+| [`IrisMusicProgress`](iris-inputs.md#irismusicprogress) | Progress bar of a ColorOS player: the elapsed time, a thin rail and the remaining time in one line. |
 | [`IrisNumberPicker`](iris-inputs.md#irisnumberpicker) | Wheel for numbers (hours, minutes, durations), three rows high: the centered value in the label color at 22 sp, the neighbours at 17 sp and 30 % brightness, as in the Clock sheets. |
 | [`IrisProgressBar`](iris-inputs.md#irisprogressbar) | Horizontal progress bar, measured on the storage card of the Files app: 8 dp high, fully rounded track in the same tone as the empty part of a slider, the accent fill ends in a straight edge. |
 | [`IrisProgressBar`](iris-inputs.md#irisprogressbar-1) | Progress bar that does not know how far it is: a quarter of the bar sweeps back and forth. |
@@ -210,7 +209,7 @@ Dialog, bottom sheet, popup menu. Package `dev.irisui.popups`.
 | [`IrisPopupHost`](iris-popups.md#irispopuphost) | Wrap the whole app (or one screen) in this host. |
 | [`IrisPopupMenuBox`](iris-popups.md#irispopupmenubox) | Anchors a popup menu to `anchor`. |
 | [`IrisMenuItem`](iris-popups.md#irismenuitem) | One row of a popup menu: 40 dp high, text 20 dp from the panel edge (15 sp). |
-| [`IrisMenuSubmenu`](iris-popups.md#irismenusubmenu) | A row that opens a submenu: the rows of `content` replace the rows of the menu (under a back row with `text`) and the card changes size to fit them. |
+| [`IrisMenuSubmenu`](iris-popups.md#irismenusubmenu) | A row that opens a submenu: a second card with the rows of `content` grows out of it, over the menu, which stays visible behind. |
 | [`IrisMenuHeader`](iris-popups.md#irismenuheader) | A small grey line of text above rows, for a hint or the name of a group. |
 | [`IrisMenuDivider`](iris-popups.md#irismenudivider) | Divider between groups of rows: the same hairline as the dividers of lists and menus (`IrisTheme` divider colour, one device pixel high), inset by the 20 dp side padding of the rows. |
 

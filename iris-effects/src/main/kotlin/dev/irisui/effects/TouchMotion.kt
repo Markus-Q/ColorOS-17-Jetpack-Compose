@@ -1,5 +1,6 @@
 package dev.irisui.effects
 
+import android.os.Build
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -87,9 +89,14 @@ object TouchMotionDefaults {
     /** Neutral surfaces get this much white mixed in while pressed (26 -> 52 on the Clock pill). */
     const val HighlightAlpha = 0.125f
 
-    /** Accent-filled surfaces turn lighter and a bit more cyan (28,150,251 -> 42,189,253 on the Clock FAB). */
-    val AccentHighlight = Color(0xFF3FF7FF)
-    const val AccentHighlightAlpha = 0.4f
+    /**
+     * Accent-filled surfaces get richer and lighter: white in an overlay blend raises contrast and saturation (28,150,251 ->
+     * 42,189,253 on the Clock FAB). Almost white, so that it can be told apart from the plain white of neutral surfaces.
+     */
+    val AccentHighlight = Color(0xFFFEFEFE)
+
+    /** Below Android 10 there is no overlay blend, so less of the plain white is used. */
+    val AccentHighlightAlpha: Float = if (Build.VERSION.SDK_INT >= 29) 0.38f else 0.18f
 
     internal const val MinAreaDp = 20f
     internal const val MaxAreaDp = 150f
@@ -581,6 +588,11 @@ fun Modifier.touchMotion(
                             outline = shape.createOutline(size, layoutDirection, this),
                             color = highlight,
                             alpha = (highlightAlpha * level).coerceIn(0f, 1f),
+                            blendMode = if (highlight == TouchMotionDefaults.AccentHighlight && Build.VERSION.SDK_INT >= 29) {
+                                BlendMode.Overlay
+                            } else {
+                                BlendMode.SrcOver
+                            },
                         )
                     }
                 }

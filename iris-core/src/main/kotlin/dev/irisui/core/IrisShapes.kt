@@ -1,6 +1,9 @@
 package dev.irisui.core
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -115,23 +118,140 @@ class SmoothRoundedCornerShape(
 }
 
 /**
- * Pill with full round ends whose curvature grows smoothly: a plain `RoundedCornerShape(percent = 50)` is tangent to the
- * straight edge, but its curvature jumps from 0 to 1 / radius right at the join, and the eye sees a faint corner there.
- * The ends of this shape are the continuous (squircle) corner with a small [smoothing]: the corner radius is half the
- * short side divided by `1 + smoothing`, so the smoothed corners just meet in the middle of the end. With 0.08 the
- * outline stays within 1.5 px of a circle on a 56 dp pill, but there is no visible join. 0 gives circular ends.
+ * Pill with exactly round ends and no visible join. A plain `RoundedCornerShape(percent = 50)` is a circle that meets the
+ * straight edge with a jump in curvature (0 to 1 / radius), and the eye sees a faint corner there. Here the curvature
+ * grows smoothly over the first [smoothing] radii of the end cap (smoothstep ramp) and then stays constant, so the cap
+ * is a true circular arc over most of its length and the join is invisible. 0 gives plain circular ends. The default
+ * was fitted to the outline of a ColorOS pill measured pixel by pixel (within 0.01 radius).
+ * A square box gives a perfect circle, a box between square and pill gets a shorter ramp so the cap always fits.
  */
 @Immutable
-class SmoothPillShape(private val smoothing: Float = 0.08f) : Shape {
+class SmoothPillShape(private val smoothing: Float = 1.0f) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val radiusPx = min(size.width, size.height) / 2f / (1f + smoothing)
-        val radius = with(density) { radiusPx.toDp() }
-        return SmoothRoundedCornerShape(radius, smoothing).createOutline(size, layoutDirection, density)
+        val vertical = size.height > size.width
+        val a = if (vertical) size.height else size.width
+        val b = if (vertical) size.width else size.height
+        val r = b / 2f
+        if (r < 0.5f || smoothing <= 0f || a <= b * 1.001f) {
+            return Outline.Rounded(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r)))
+        }
+        val cap = PillCap.forFit(smoothing.toDouble(), a / (2.0 * r))
+        val n = PillCap.STEPS
+        val capW = (cap.width * r).toFloat()
+        fun pt(x: Float, y: Float) = if (vertical) Offset(y, x) else Offset(x, y)
+        val path = Path()
+        val start = pt(capW, 0f)
+        path.moveTo(start.x, start.y)
+        for (i in 0..n) {
+            val q = pt(a - capW + (cap.xs[i] * r).toFloat(), (cap.ys[i] * r).toFloat())
+            path.lineTo(q.x, q.y)
+        }
+        for (i in n - 1 downTo 0) {
+            val q = pt(a - capW + (cap.xs[i] * r).toFloat(), 2f * r - (cap.ys[i] * r).toFloat())
+            path.lineTo(q.x, q.y)
+        }
+        for (i in 0..n) {
+            val q = pt(capW - (cap.xs[i] * r).toFloat(), 2f * r - (cap.ys[i] * r).toFloat())
+            path.lineTo(q.x, q.y)
+        }
+        for (i in n - 1 downTo 0) {
+            val q = pt(capW - (cap.xs[i] * r).toFloat(), (cap.ys[i] * r).toFloat())
+            path.lineTo(q.x, q.y)
+        }
+        path.close()
+        return Outline.Generic(path)
     }
 
     override fun equals(other: Any?): Boolean = other is SmoothPillShape && smoothing == other.smoothing
 
     override fun hashCode(): Int = smoothing.hashCode()
+}
+
+/**
+ * One quarter of a pill end for radius 1: starts on the straight edge heading along it, ends vertical at the tip.
+ * Curvature ramps from 0 to k0 over the ramp length and then stays at k0; k0 is solved so the quarter rises exactly 1.
+ */
+private class PillCap(val xs: DoubleArray, val ys: DoubleArray, val width: Double) {
+    companion object {
+        const val STEPS = 72
+        private const val TABLE = 33
+        private const val MAX_RAMP = 1.6
+
+        private class Solved(val k0: Double, val width: Double)
+
+        private fun heading(s: Double, k0: Double, ramp: Double): Double =
+            if (ramp <= 0.0) k0 * s
+            else if (s < ramp) {
+                val u = s / ramp
+                k0 * ramp * (u * u * u - u * u * u * u / 2.0)
+            } else k0 * ramp / 2.0 + k0 * (s - ramp)
+
+        private fun total(k0: Double, ramp: Double) = ramp + (Math.PI / 2.0 - k0 * ramp / 2.0) / k0
+
+        /** Integrates the cap in [n] samples; returns the end x, y and optionally fills the sample arrays. */
+        private fun integrate(k0: Double, ramp: Double, n: Int, xs: DoubleArray?, ys: DoubleArray?): DoubleArray {
+            val len = total(k0, ramp)
+            var x = 0.0
+            var y = 0.0
+            xs?.set(0, 0.0)
+            ys?.set(0, 0.0)
+            val sub = 6
+            val h = len / (n * sub)
+            var s = 0.0
+            for (i in 1..n) {
+                for (j in 0 until sub) {
+                    val th = heading(s + h / 2.0, k0, ramp)
+                    x += cos(th) * h
+                    y += sin(th) * h
+                    s += h
+                }
+                xs?.set(i, x)
+                ys?.set(i, y)
+            }
+            return doubleArrayOf(x, y)
+        }
+
+        private fun solve(ramp: Double): Solved {
+            var lo = 0.5
+            var hi = 3.0
+            repeat(40) {
+                val mid = (lo + hi) / 2.0
+                if (integrate(mid, ramp, 60, null, null)[1] > 1.0) lo = mid else hi = mid
+            }
+            val k0 = (lo + hi) / 2.0
+            return Solved(k0, integrate(k0, ramp, 60, null, null)[0])
+        }
+
+        private val table: Array<Solved> by lazy { Array(TABLE) { solve(MAX_RAMP * it / (TABLE - 1)) } }
+
+        private fun interp(t: Array<Solved>, pos: Double): Pair<Double, Double> {
+            val i = pos.toInt().coerceIn(0, TABLE - 2)
+            val f = pos - i
+            return Pair(t[i].k0 + (t[i + 1].k0 - t[i].k0) * f, t[i].width + (t[i + 1].width - t[i].width) * f)
+        }
+
+        /** Builds the cap for [wanted] ramp radii, shortened so the cap width does not exceed [halfLength] radii. */
+        fun forFit(wanted: Double, halfLength: Double): PillCap {
+            val t = table
+            var pos = (wanted / MAX_RAMP * (TABLE - 1)).coerceIn(0.0, (TABLE - 1).toDouble())
+            if (interp(t, pos).second > halfLength) {
+                var i = 0
+                while (i < TABLE - 2 && t[i + 1].width <= halfLength) i++
+                val w0 = t[i].width
+                val w1 = t[i + 1].width
+                val f = if (w1 > w0) ((halfLength - w0) / (w1 - w0)).coerceIn(0.0, 1.0) else 0.0
+                pos = minOf(pos, i + f)
+            }
+            val k0 = interp(t, pos).first
+            val ramp = pos / (TABLE - 1) * MAX_RAMP
+            val xs = DoubleArray(STEPS + 1)
+            val ys = DoubleArray(STEPS + 1)
+            val end = integrate(k0, ramp, STEPS, xs, ys)
+            val fy = 1.0 / end[1]
+            for (i in ys.indices) ys[i] = ys[i] * fy
+            return PillCap(xs, ys, end[0])
+        }
+    }
 }
 
 /** Shape tokens. Radii were measured on a OnePlus 15 running ColorOS 17. */
@@ -140,7 +260,7 @@ class IrisShapes(
     val small: Shape = SmoothRoundedCornerShape(10.dp),
     val field: Shape = SmoothRoundedCornerShape(16.dp),
     val card: Shape = SmoothRoundedCornerShape(20.dp, smoothing = 0.55f),
-    val popup: Shape = SmoothRoundedCornerShape(23.dp),
+    val popup: Shape = SmoothRoundedCornerShape(28.dp),
     val dialog: Shape = SmoothRoundedCornerShape(30.dp),
     val sheet: Shape = SmoothRoundedCornerShape(32.dp, 32.dp, 0.dp, 0.dp),
     /** Fully rounded with smooth ends (bottom nav pill, buttons, tabs, search bar); round buttons are circles. */

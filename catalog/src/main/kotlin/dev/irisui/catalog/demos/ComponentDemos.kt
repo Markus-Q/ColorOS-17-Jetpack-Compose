@@ -1,5 +1,6 @@
 package dev.irisui.catalog.demos
 
+import dev.irisui.effects.rememberIrisFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -47,7 +48,7 @@ fun FabDemo(onBack: () -> Unit) {
             IrisFab(onClick = { taps++ }, icon = IrisIcons.Plus, label = "New note", expanded = atTop)
         },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
+        LazyColumn(Modifier.fillMaxSize(), flingBehavior = rememberIrisFlingBehavior(), state = listState, contentPadding = padding) {
             item { LargeTitle() }
             item { IrisSectionHeader("Round") }
             item {
@@ -90,7 +91,7 @@ fun FloatingToolbarDemo(onBack: () -> Unit) {
         navigationIcon = { IrisBackButton(onBack) },
         bottomBar = { IrisFloatingToolbar(actions, visible = visible) },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
+        LazyColumn(Modifier.fillMaxSize(), flingBehavior = rememberIrisFlingBehavior(), state = listState, contentPadding = padding) {
             item { LargeTitle() }
             demoSection("Toolbar") {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -123,7 +124,7 @@ fun MessageInputDemo(onBack: () -> Unit) {
             )
         },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
+        LazyColumn(Modifier.fillMaxSize(), flingBehavior = rememberIrisFlingBehavior(), state = listState, contentPadding = padding) {
             item { LargeTitle() }
             item { IrisSectionHeader("Messages") }
             items(messages.size) { index ->

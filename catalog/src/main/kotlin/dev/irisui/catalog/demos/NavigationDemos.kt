@@ -1,5 +1,6 @@
 package dev.irisui.catalog.demos
 
+import dev.irisui.effects.rememberIrisFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -85,7 +86,7 @@ fun BottomNavPillDemo(onBack: () -> Unit) {
         bottomBar = { IrisBottomNavPill(items, selected, { selected = it }) },
         floatingActionButton = { IrisRoundPlusButton(onClick = {}) },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
+        LazyColumn(Modifier.fillMaxSize(), flingBehavior = rememberIrisFlingBehavior(), state = listState, contentPadding = padding) {
             item { LargeTitle() }
             item { IrisSectionHeader("Selected: ${items[selected].label}") }
             sampleRows(24, items[selected].label)
@@ -123,7 +124,7 @@ fun TopBarDemo(onBack: () -> Unit) {
         },
         topBlurAlpha = { (listState.titleScrollOffset()() / 24f).coerceIn(0f, 1f) },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
+        LazyColumn(Modifier.fillMaxSize(), flingBehavior = rememberIrisFlingBehavior(), state = listState, contentPadding = padding) {
             item {
                 IrisText(
                     "Compact top bar with glass icon buttons. The content scrolls underneath and the progressive blur fades in.",
@@ -149,7 +150,7 @@ fun LargeTitleDemo(onBack: () -> Unit) {
         actions = { IrisIconButton(IrisIcons.Search, onClick = {}, contentDescription = "Search") },
         titleCollapse = if (mode == 0) TitleCollapse.Fade else TitleCollapse.Arc,
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
+        LazyColumn(Modifier.fillMaxSize(), flingBehavior = rememberIrisFlingBehavior(), state = listState, contentPadding = padding) {
             item { LargeTitle() }
             demoSection("Collapse") {
                 IrisSegmentedTabs(listOf("Fade", "Arc"), mode, { mode = it })

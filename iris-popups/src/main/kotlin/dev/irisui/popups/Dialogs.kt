@@ -1,5 +1,6 @@
 package dev.irisui.popups
 
+import dev.irisui.effects.rememberIrisFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -58,7 +59,7 @@ fun IrisSingleChoiceDialog(
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(10.dp))
-            Column(Modifier.fillMaxWidth().heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.fillMaxWidth().heightIn(max = 320.dp).verticalScroll(rememberScrollState(), flingBehavior = rememberIrisFlingBehavior())) {
                 options.forEachIndexed { index, label ->
                     ChoiceRow(label, selected = index == selectedIndex) { onSelect(index) }
                 }

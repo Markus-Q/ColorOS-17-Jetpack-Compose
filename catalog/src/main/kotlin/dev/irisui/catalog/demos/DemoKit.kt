@@ -1,5 +1,6 @@
 package dev.irisui.catalog.demos
 
+import dev.irisui.effects.rememberIrisFlingBehavior
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,7 +43,7 @@ fun DemoPage(
         scrollOffset = listState.titleScrollOffset(),
         navigationIcon = { IrisBackButton(onBack) },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
+        LazyColumn(Modifier.fillMaxSize(), flingBehavior = rememberIrisFlingBehavior(), state = listState, contentPadding = padding) {
             item { LargeTitle() }
             content()
             item { Spacer(Modifier.height(24.dp)) }

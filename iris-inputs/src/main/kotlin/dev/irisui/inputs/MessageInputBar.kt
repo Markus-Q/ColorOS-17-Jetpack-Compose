@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -36,7 +37,7 @@ import dev.irisui.effects.glass
 /**
  * The bar of a chat screen: a glass field that grows with what is typed (up to [maxLines], then it scrolls), an optional
  * [leading] slot in front of it (an attach button) and a round send button that appears as soon as there is something to
- * send. [onSend] is called with the current [value]; clearing the field afterwards is up to you.
+ * send. It moves up with the keyboard (the activity must draw edge to edge, as with `enableEdgeToEdge()`). [onSend] is called with the current [value]; clearing the field afterwards is up to you.
  */
 @Composable
 fun IrisMessageInputBar(
@@ -54,7 +55,11 @@ fun IrisMessageInputBar(
     val shape = SmoothRoundedCornerShape(22.dp)
     val canSend = enabled && value.isNotBlank()
     Row(
-        modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier
+            .fillMaxWidth()
+            // Stays on top of the keyboard. What a parent has already left free for the navigation bar is not added twice.
+            .imePadding()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

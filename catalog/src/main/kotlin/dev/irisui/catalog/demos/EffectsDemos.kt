@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -45,7 +46,6 @@ import dev.irisui.effects.LocalColorOSHaptics
 import dev.irisui.effects.ReorderableColumn
 import dev.irisui.effects.persistentGlow
 import dev.irisui.effects.TouchMotionMath
-import dev.irisui.effects.physicsDrag
 import dev.irisui.effects.touchGlow
 import dev.irisui.effects.touchMotion
 import dev.irisui.inputs.IrisSlider
@@ -155,25 +155,25 @@ fun TouchGlowDemo(onBack: () -> Unit) {
     DemoPage("Touch glow", onBack, subtitle = "A light follows your finger and fades out") {
         demoSection("Surfaces") {
             listOf(
-                "White" to Color.White.copy(alpha = 0.22f),
-                "Accent" to IrisTheme.colors.accent.copy(alpha = 0.55f),
-                "Warm" to Color(0xFFFFB020).copy(alpha = 0.5f),
-            ).forEach { (label, glow) ->
+                "Grey" to IrisTheme.colors.surface,
+                "Blue" to Color(0xFF1A5FB4),
+                "Orange" to Color(0xFFB4601A),
+            ).forEach { (label, face) ->
                 Box(
                     Modifier
                         .fillMaxWidth()
                         .height(120.dp)
                         .clip(IrisTheme.shapes.card)
-                        .background(IrisTheme.colors.surface)
-                        .touchGlow(color = glow, radius = 150.dp),
+                        .background(face)
+                        .touchGlow(strength = 0.22f, radius = 150.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    IrisText("$label glow, touch and drag", color = IrisTheme.colors.contentSecondary)
+                    IrisText("$label surface, touch and drag", color = if (label == "Grey") IrisTheme.colors.contentSecondary else Color.White)
                 }
             }
         }
         demoCard {
-            Caption("Modifier.touchGlow(color, radius). Apply clip(shape) before it so the light stays inside the shape. It only observes touches and never blocks clicks.")
+            Caption("Modifier.touchGlow(strength, radius). The light is always white and makes the surface under it richer. Apply clip(shape) before it so the light stays inside the shape. It only observes touches and never blocks clicks.")
         }
     }
 }
@@ -249,27 +249,6 @@ fun DragPhysicsDemo(onBack: () -> Unit) {
                     "squeezes across it, and springs back with an overshoot, carrying the speed you let go with.",
             )
         }
-        demoSection("Free drag (lift, tilt)") {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(210.dp)
-                    .clip(IrisTheme.shapes.card)
-                    .background(IrisTheme.colors.surface),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    Modifier
-                        .size(112.dp)
-                        .physicsDrag()
-                        .shadow(10.dp, IrisTheme.shapes.card, ambientColor = Color.Black, spotColor = Color.Black)
-                        .clip(IrisTheme.shapes.card)
-                        .background(IrisTheme.colors.accent),
-                    contentAlignment = Alignment.Center,
-                ) { IrisText("Drag me", color = Color.White, style = IrisTheme.typography.headline) }
-            }
-            Caption("It resists like rubber past the edge, leans into the movement and springs back with the speed you let go with.")
-        }
         demoSection("Re-order") {
             ReorderableColumn(
                 items = items,
@@ -311,7 +290,7 @@ fun MetaballDemo(onBack: () -> Unit) {
         demoSection("Search bar and button") {
             MetaballBar(gap = reach * gapFraction, reach = reach)
             IrisSlider(gapFraction, { gapFraction = it })
-            Caption("Gap: ${(reach.value * gapFraction).toInt()} dp. At 0 it is one pill, then a neck stretches between the bodies and tears at ${reach.value.toInt()} dp. The neck is a rolling circle that touches both ends, so there is no corner anywhere.")
+            Caption("Gap: ${(reach.value * gapFraction).toInt()} dp. At 0 it is one pill, then a neck stretches between the bodies, tears at about ${(reach.value * 0.72f).toInt()} dp, and the tips pull back into a pill and a circle.")
         }
         demoSection("Let a spring do it") {
             MetaballBar(gap = sprung, reach = reach)
@@ -348,11 +327,15 @@ fun SoftShadowDemo(onBack: () -> Unit) {
     var blur by remember { mutableFloatStateOf(0.5f) }
     var lift by remember { mutableFloatStateOf(0.4f) }
     var strength by remember { mutableFloatStateOf(0.5f) }
-    val shadow = Color.Black.copy(alpha = 0.08f + 0.4f * strength)
+    // On a black page no shadow can be seen, so the dark theme puts the shapes on a grey stage and doubles the shadow.
+    val dark = IrisTheme.colors.background.luminance() < 0.5f
+    val shadow = Color.Black.copy(alpha = (0.08f + 0.4f * strength) * if (dark) 2f else 1f)
+    val face = if (dark) Color(0xFF48484A) else IrisTheme.colors.surface
+    val stage = if (dark) Modifier.background(Color(0xFF323234), IrisTheme.shapes.card) else Modifier
     DemoPage("Soft shadow", onBack, subtitle = "Layered outlines, no shader, from Android 8 on") {
         demoSection("Shapes") {
+            Column(Modifier.fillMaxWidth().then(stage)) {
             Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                val face = IrisTheme.colors.surface
                 val b = (4 + 36 * blur).dp
                 val o = (14 * lift).dp
                 Box(Modifier.size(76.dp).softShadow(IrisTheme.shapes.card, b, shadow, o).background(face, IrisTheme.shapes.card))
@@ -360,7 +343,6 @@ fun SoftShadowDemo(onBack: () -> Unit) {
                 Box(Modifier.size(width = 96.dp, height = 44.dp).softShadow(IrisTheme.shapes.pill, b, shadow, o).background(face, IrisTheme.shapes.pill))
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.Center) {
-                val face = IrisTheme.colors.surface
                 val shape = MetaballShape(10.dp, 22.dp)
                 Box(
                     Modifier
@@ -368,6 +350,7 @@ fun SoftShadowDemo(onBack: () -> Unit) {
                         .softShadow(shape, (4 + 36 * blur).dp, shadow, (14 * lift).dp)
                         .background(face, shape),
                 )
+            }
             }
         }
         demoSection("Settings") {

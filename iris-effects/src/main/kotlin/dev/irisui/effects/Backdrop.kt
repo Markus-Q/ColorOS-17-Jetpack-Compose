@@ -144,6 +144,8 @@ data class GlassStyle(
     val rimHighlight: Color = Color.Transparent,
     val rimShade: Color = Color.Transparent,
     val rimWidth: Dp = 1.dp,
+    /** How far the rim runs down from the top and up from the bottom; unspecified: 30 % of the height each. */
+    val rimReach: Dp = Dp.Unspecified,
     /**
      * Soft light that spills inwards from the edge of the glass (white with a small alpha). It is strongest at the
      * bottom edge ([edgeGlowBottom]) and weaker at the top ([edgeGlowTop]); the two colours are blended in between and
@@ -528,13 +530,14 @@ private class GlassNode(
 
         val rimW = st.rimWidth.toPx()
         if (rimW > 0f && (st.rimHighlight.alpha > 0f || st.rimShade.alpha > 0f)) {
+            val reach = if (st.rimReach == Dp.Unspecified) 0.3f else (st.rimReach.toPx() / size.height).coerceAtMost(0.5f)
             clipPath(path) {
                 drawOutline(
                     outline,
                     brush = Brush.verticalGradient(
                         0f to st.rimHighlight,
-                        0.3f to st.rimHighlight.copy(alpha = 0f),
-                        0.7f to st.rimShade.copy(alpha = 0f),
+                        reach to st.rimHighlight.copy(alpha = 0f),
+                        1f - reach to st.rimShade.copy(alpha = 0f),
                         1f to st.rimShade,
                     ),
                     style = Stroke(rimW * 2f),

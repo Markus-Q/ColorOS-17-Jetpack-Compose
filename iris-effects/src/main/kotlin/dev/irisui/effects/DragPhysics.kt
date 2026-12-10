@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -36,109 +37,7 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import dev.irisui.core.IrisTheme
-import dev.irisui.core.rubberBand
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-
-/**
- * State of a freely draggable element. It follows the finger with rubber band resistance,
- * leans into the movement, lifts while held and springs back with the release velocity.
- */
-@Stable
-class PhysicsDragState internal constructor(private val scope: CoroutineScope) {
-    val offset = Animatable(Offset.Zero, Offset.VectorConverter)
-    val scale = Animatable(1f)
-    val rotation = Animatable(0f)
-
-    var isDragging by mutableStateOf(false)
-        private set
-
-    private var raw = Offset.Zero
-
-    internal fun start(liftScale: Float) {
-        isDragging = true
-        raw = offset.value
-        scope.launch { offset.stop() }
-        scope.launch { scale.animateTo(liftScale, spring(dampingRatio = 0.6f, stiffness = 500f)) }
-    }
-
-    internal fun drag(delta: Offset, limitPx: Float, maxTilt: Float) {
-        raw += delta
-        val target = Offset(rubberBand(raw.x, limitPx), rubberBand(raw.y, limitPx))
-        val tiltTarget = (delta.x * 1.4f).coerceIn(-maxTilt, maxTilt)
-        scope.launch {
-            offset.snapTo(target)
-            rotation.snapTo(rotation.value + (tiltTarget - rotation.value) * 0.25f)
-        }
-    }
-
-    internal fun release(velocity: Velocity) {
-        isDragging = false
-        raw = Offset.Zero
-        scope.launch {
-            offset.animateTo(
-                Offset.Zero,
-                spring(dampingRatio = 0.52f, stiffness = 210f),
-                initialVelocity = Offset(velocity.x, velocity.y),
-            )
-        }
-        scope.launch { scale.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 420f)) }
-        scope.launch { rotation.animateTo(0f, spring(dampingRatio = 0.4f, stiffness = 160f)) }
-    }
-}
-
-/** Remembers the [PhysicsDragState] of one element that uses [physicsDrag]. */
-@Composable
-fun rememberPhysicsDragState(): PhysicsDragState {
-    val scope = rememberCoroutineScope()
-    return remember(scope) { PhysicsDragState(scope) }
-}
-
-/**
- * Makes the element draggable in any direction with physics: rubber band past [maxDistance],
- * a lift while held, tilt from the drag direction and a springy return. Haptics fire on grab and drop.
- */
-@Composable
-fun Modifier.physicsDrag(
-    state: PhysicsDragState = rememberPhysicsDragState(),
-    maxDistance: Dp = 140.dp,
-    liftScale: Float = 1.06f,
-    maxTilt: Float = 9f,
-): Modifier {
-    val haptics = LocalColorOSHaptics.current
-    val limit = with(LocalDensity.current) { maxDistance.toPx() }
-    // pointerInput sits outside the graphicsLayer so positions are not affected by our own translation.
-    return this
-        .pointerInput(state, limit) {
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                val tracker = VelocityTracker()
-                tracker.addPosition(down.uptimeMillis, down.position)
-                val slop = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
-                if (slop != null) {
-                    state.start(liftScale)
-                    haptics.perform(IrisHaptic.DragStart)
-                    tracker.addPosition(slop.uptimeMillis, slop.position)
-                    drag(slop.id) { change ->
-                        // Read the movement before consuming: positionChange() is zero for a consumed change
-                        val delta = change.position - change.previousPosition
-                        change.consume()
-                        tracker.addPosition(change.uptimeMillis, change.position)
-                        state.drag(delta, limit, maxTilt)
-                    }
-                    state.release(tracker.calculateVelocity())
-                    haptics.perform(IrisHaptic.DragEnd)
-                }
-            }
-        }
-        .graphicsLayer {
-            translationX = state.offset.value.x
-            translationY = state.offset.value.y
-            scaleX = state.scale.value
-            scaleY = state.scale.value
-            rotationZ = state.rotation.value
-        }
-}
 
 /**
  * A column whose items can be re-ordered by dragging their [handle]. Items shift out of the way
@@ -161,6 +60,8 @@ fun <T> ReorderableColumn(
     var draggingIndex by remember { mutableIntStateOf(-1) }
     var targetIndex by remember { mutableIntStateOf(-1) }
     var rawOffset by remember { mutableFloatStateOf(0f) }
+    // True while the finger holds an item; after the release it still glides into its slot but no longer looks held.
+    var held by remember { mutableStateOf(false) }
     val currentItems by rememberUpdatedState(items)
     val currentOnMove by rememberUpdatedState(onMove)
     val currentKey by rememberUpdatedState(key)
@@ -207,13 +108,15 @@ fun <T> ReorderableColumn(
         val d = draggingIndex
         val t = targetIndex
         if (d < 0) return
+        held = false
         scope.launch {
             val finalOffset = when {
                 t > d -> ((d + 1)..t).sumOf { heightAt(it) }.toFloat()
                 t < d -> -(t until d).sumOf { heightAt(it) }.toFloat()
                 else -> 0f
             }
-            dragOffset.animateTo(finalOffset, spring(dampingRatio = 0.68f, stiffness = 420f))
+            // Done within half a pixel, or the invisible tail of the spring delays the new order.
+            dragOffset.animateTo(finalOffset, spring(dampingRatio = 0.68f, stiffness = 420f, visibilityThreshold = 0.5f))
             if (t != d) currentOnMove(d, t)
             // Reset everything in the same frame the new order appears, so nothing jumps.
             shifts.values.forEach { it.snapTo(0f) }
@@ -230,13 +133,15 @@ fun <T> ReorderableColumn(
             val k = key(item)
             key(k) {
                 val dragging = index == draggingIndex
-                val lift by animateFloatAsState(if (dragging) 1.035f else 1f, motion.press, label = "reorderLift")
+                val lifted = dragging && held
+                val lift by animateFloatAsState(if (lifted) 1.035f else 1f, motion.press, label = "reorderLift")
                 val shift = shiftOf(k)
                 val handle = Modifier.pointerInput(index) {
                     detectDragGestures(
                         onDragStart = {
                             if (draggingIndex < 0) {
                                 draggingIndex = index
+                                held = true
                                 targetIndex = index
                                 rawOffset = 0f
                                 haptics.perform(IrisHaptic.DragStart)
@@ -271,7 +176,7 @@ fun <T> ReorderableColumn(
                             scaleY = lift
                         },
                 ) {
-                    itemContent(item, dragging, handle)
+                    itemContent(item, lifted, handle)
                 }
             }
         }

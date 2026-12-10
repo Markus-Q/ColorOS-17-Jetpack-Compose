@@ -38,7 +38,7 @@ Signatures are abbreviated; the full ones with every parameter are in `docs/api/
 | Pick a number on a wheel | `IrisNumberPicker` |
 | Check / choose one | `IrisCheckbox`, `IrisRadioButton` |
 | Progress | `IrisProgressBar(progress)`, `IrisProgressBar()` (unknown length), `IrisCircularProgress`, `IrisLoadingSpinner` |
-| Player position | `IrisMusicProgress(progress, onSeek, onSeekFinished, playing, elapsed, remaining)`: tap slides, drag scrubs, a conic light circles the head while `playing` |
+| Player position | `IrisMusicProgress(progress, onSeek, onSeekFinished, playing, elapsed, remaining)`: tap slides, drag scrubs, a cone of light trails behind the position while `playing` |
 
 ## Content (`iris-content`)
 
@@ -73,5 +73,5 @@ Signatures are abbreviated; the full ones with every parameter are in `docs/api/
 | Light under the finger / always-on glow | `Modifier.touchGlow(...)`, `Modifier.persistentGlow(color)` |
 | Shadow on every Android version | `Modifier.softShadow(shape, blur, color, offsetY, spread, cutOut)` |
 | Two shapes that melt into each other | `MetaballShape(gap, reach)`: pill on the left, circle on the right, one pill at gap 0 and two bodies at `reach` |
-| Draggable with physics, reorderable | `Modifier.physicsDrag`, `ReorderableColumn` |
+| Reorderable list | `ReorderableColumn` |
 | Haptic | `LocalColorOSHaptics.current.perform(IrisHaptic.Tap / Tick / SliderStep / Selection / Edge)` |

@@ -52,6 +52,7 @@ import dev.irisui.core.IrisTheme
 import dev.irisui.effects.GlassDefaults
 import dev.irisui.effects.irisClickable
 import dev.irisui.effects.glass
+import dev.irisui.effects.touchGlow
 import dev.irisui.effects.touchMotion
 
 /** Filled text field with a rounded container. The border lights up in the accent color on focus. */
@@ -318,9 +319,10 @@ fun IrisSearchBar(
                 Box(
                     Modifier
                         .height(40.dp)
-                        .touchMotion(shape = shape, highlight = colors.content)
+                        .touchMotion(shape = shape, highlightAlpha = 0f)
                         .then(searchSurface(shape, glass))
                         .clip(shape)
+                        .touchGlow()
                         .irisClickable(
                             onClick = {
                                 onQueryChange("")

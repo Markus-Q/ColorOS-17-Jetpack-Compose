@@ -43,6 +43,8 @@ import dev.irisui.effects.GlassDefaults
 import dev.irisui.effects.LocalColorOSHaptics
 import dev.irisui.effects.irisClickable
 import dev.irisui.effects.glass
+import dev.irisui.effects.buttonRim
+import dev.irisui.effects.touchGlow
 import dev.irisui.effects.touchMotion
 import androidx.compose.foundation.interaction.MutableInteractionSource
 
@@ -121,9 +123,11 @@ internal fun DialogButton(text: String, color: Color, modifier: Modifier, enable
     Box(
         modifier
             .height(44.dp)
-            .touchMotion(enabled = enabled, shape = IrisTheme.shapes.pill, highlight = colors.content)
+            .touchMotion(enabled = enabled, shape = IrisTheme.shapes.pill, highlightAlpha = 0f)
             .clip(IrisTheme.shapes.pill)
             .background(tint.copy(alpha = if (enabled) 0.25f else 0.14f))
+            .buttonRim(IrisTheme.shapes.pill, if (colors.isDark) 0.14f else 0.8f)
+            .touchGlow(enabled = enabled)
             .irisClickable(onClick, enabled),
         contentAlignment = Alignment.Center,
     ) {

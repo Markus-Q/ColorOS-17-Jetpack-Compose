@@ -82,7 +82,7 @@ fun IrisBottomNavPill(
             .touchMotion(shape = shape, yieldToConsumers = false, highlightAlpha = 0f)
             .glass(shape, GlassDefaults.bottomBar(), backdrop)
             .clip(shape)
-            .touchGlow(color = colors.content.copy(alpha = 0.135f), radius = 140.dp)
+            .touchGlow(strength = 0.135f, radius = 140.dp)
             .pointerInput(items.size) {
                 awaitEachGesture {
                     // The tabs sit 8 dp inside the pill (stock: item centers at 189, 423, 657, 891 px of a 984 px pill).

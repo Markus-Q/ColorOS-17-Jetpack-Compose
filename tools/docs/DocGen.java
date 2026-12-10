@@ -482,7 +482,7 @@ public class DocGen {
         RECORDINGS.put("Checkbox", new String[]{"checkbox.gif"});
         RECORDINGS.put("TouchGlow", new String[]{"touch-glow.gif"});
         RECORDINGS.put("Progress", new String[]{"progress.gif"});
-        RECORDINGS.put("DragPhysics", new String[]{"drag-physics.gif", "drag-free-reorder.gif"});
+        RECORDINGS.put("DragPhysics", new String[]{"drag-physics.gif"});
     }
 
     /** Descriptions for the screens that do not give their page a subtitle. */
@@ -490,9 +490,8 @@ public class DocGen {
         "BottomNavPill", "Tap, or slide a finger across the pill",
         "TopBar", "Glass top bar with a back button, a centred title and actions",
         "LargeTitle", "A large title that collapses into the top bar while the list scrolls under it",
-        "BlurLab", "Tune a glass material over any background and read its numbers",
-        "HabitsExample", "A tracker page: card with a progress ring, tabs, a checklist, a bottom pill and a sheet to add an item",
-        "TypeScale", "Every text style of the theme with its name, size and weight");
+        "BlurLab", "Tune a glass material over any background and read its numbers"
+        );
 
     static List<String[]> catalogEntries = new ArrayList<>();
     static Map<String, String> catalogSections = new LinkedHashMap<>();
@@ -627,7 +626,6 @@ public class DocGen {
     static final Map<String, String> GIF_LABEL = Map.of(
         "bottom-nav-pill-closeup.gif", "Bottom nav pill: close-up",
         "bottom-nav-pill.gif", "Bottom nav pill: whole screen",
-        "drag-free-reorder.gif", "Drag physics: free drag and re-order",
         "home-scroll.gif", "Home screen: scroll and bounce",
         "divider.gif", "Divider: dark and light",
         "badge.gif", "Badge: dark and light");

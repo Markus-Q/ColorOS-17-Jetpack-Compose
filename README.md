@@ -61,7 +61,6 @@ the catalog has its own recording, see [Recordings](docs/recordings.md).
 <tr>
 <td align="center" valign="top"><img src="docs/media/dialog.gif" width="190" alt="Dialog"><br><sub><b>Dialog</b><br>docked glass card over a dimmed page, its buttons drag</sub></td>
 <td align="center" valign="top"><img src="docs/media/bottom-sheet.gif" width="190" alt="Bottom sheet"><br><sub><b>Bottom sheet</b><br>rubber band when pulled up, springs back unless it was pulled past half its height</sub></td>
-<td align="center" valign="top"><img src="docs/media/drag-free-reorder.gif" width="190" alt="Free drag and re-order"><br><sub><b>Free drag and re-order</b><br><code>physicsDrag()</code> lifts and tilts, <code>ReorderableColumn</code> moves the others out of the way</sub></td>
 </tr>
 </table>
 
@@ -160,11 +159,11 @@ off for one subtree (the number wheel does that).
 | Blur background | `rememberBackdrop()` + `Modifier.backdropSource(backdrop)` on the content, `Modifier.glass(shape, style, backdrop)` on a sibling drawn above it. The look comes from `GlassMaterial` (blur plus two colour layers with Overlay / Luminosity / ColorDodge blend modes, exactly the recipe ColorOS uses): `GlassDefaults.bottomBar()`, `popup()`, `dialog()`, `bottomSheet()`, `toolbarButton()`, `searchBar()`, or your own `GlassMaterial`. `ProgressiveBlur` is the top bar blur. Scaffolds wire this up for their slots. |
 | Press animation | `Modifier.touchMotion(shape, dragAxes, claimAxes, cancelOnLeave)`: the ColorOS 17 touch animation. The element **shrinks** while held (0.85 for small, 0.97 for large, the amount comes from its size and aspect ratio), the fill gets lighter, it follows a dragging finger with rubber-band resistance (stretching along the drag, squeezing across it) and springs back with an overshoot. Once the finger has moved a touch slop along a `claimAxes` axis the element owns the drag: the click handler inside it and every scrolling parent let go, so a list does not scroll while a button is dragged. Elements that are not glass buttons (list rows, cards, chips, checkboxes) pass `dragAxes = None, claimAxes = None`: they shrink or light up but neither follow the finger nor take the touch, so the page scrolls from them. Combine with `Modifier.irisClickable(onClick)` for the click and haptic. |
 | Haptics | `IrisHaptic` events through `LocalColorOSHaptics`. Source `System` (`performHapticFeedback`, ColorOS maps it to its own waveforms) or `Direct` (predefined `VibrationEffect`s) |
-| Touch glow | `Modifier.clip(shape).touchGlow(color, radius)` |
+| Touch glow | `Modifier.clip(shape).touchGlow(strength, radius)` |
 | Persistent glow | `Modifier.persistentGlow(color, spread, offsetY, alpha, intensity)` drawn behind a button |
 | Soft shadow | `Modifier.softShadow(shape, blur, color, offsetY, spread)`: layered outlines instead of a shader, the same from Android 8 on; the area under the element stays free for glass |
-| Metaball | `MetaballShape(gap, reach)`: a pill and a circle that melt into each other while `gap` grows (a search bar that lets go of its button) and tear at `reach`; the neck is a rolling circle, so no corner appears |
-| Drag physics | `Modifier.touchMotion()` on the Liquid Glass buttons: round icon buttons (the top bar buttons too), the bottom pill, the add button, the pill buttons, the Cancel pill of the search bar, the buttons of dialogs, the segmented control, the popup menu panel, sliders and the large title with its subtitle and the top bar title. List rows (menu entries), cards, chips, checkboxes, switches and the windows of dialogs and sheets do not drag. `Modifier.physicsDrag()` (free drag with rubber band, tilt, lift, spring return) and `ReorderableColumn` |
+| Metaball | `MetaballShape(gap, reach)`: a pill and a circle that melt into each other while `gap` grows (a search bar that lets go of its button) and tear shortly before `reach`; the neck thins evenly, so it looks like real metaballs |
+| Drag physics | `Modifier.touchMotion()` on the Liquid Glass buttons: round icon buttons (the top bar buttons too), the bottom pill, the add button, the pill buttons, the Cancel pill of the search bar, the buttons of dialogs, the segmented control, the popup menu panel, sliders and the large title with its subtitle and the top bar title. List rows (menu entries), cards, chips, checkboxes, switches and the windows of dialogs and sheets do not drag. `ReorderableColumn` re-orders list items by their handle |
 
 Blur needs API 31+. On older versions glass falls back to its tint. Everything else in this table (shadow and metaball included) works from Android 8 on, no shader needed.
 
@@ -248,9 +247,8 @@ dodge or lum), `tint` (top bar), `split` (reference overlay).
 Navigation (bottom nav pill, top bar, collapsing large title, segmented tabs, page transitions, floating toolbar), buttons (with
 the floating action button), inputs (switch, text field, search bar, checkbox, slider, progress, message input bar, music
 progress), content (card, list item, grouped list, section header, divider, badge), popups (dialogs, bottom sheet, popup
-menu) and effects (blur lab, press animation, haptics, touch glow, persistent glow, drag physics, metaball, soft shadow). The **Example screens** at the end put the components together
-into whole pages (a settings page, a habit tracker with a sheet, the type scale). Every demo can be
-opened directly with `--es destination NAME`; `--ez light true` shows the kit in its light theme whatever the system theme
+menu) and effects (blur lab, press animation, haptics, touch glow, persistent glow, drag physics, metaball, soft shadow).
+Every demo can be opened directly with `--es destination NAME`; `--ez light true` shows the kit in its light theme whatever the system theme
 is, and `--ez touches true` draws a circle under the finger (for screen recordings). The [catalog tour](docs/catalog.md)
 shows a picture of every screen, in both themes, next to the kit APIs it uses.
 

@@ -50,7 +50,7 @@ fun IrisDialog(
 )
 ```
 
-<sub>Source: [Dialog.kt:54](../../iris-popups/src/main/kotlin/dev/irisui/popups/Dialog.kt#L54)</sub>
+<sub>Source: [Dialog.kt:56](../../iris-popups/src/main/kotlin/dev/irisui/popups/Dialog.kt#L56)</sub>
 
 ### IrisDialogContainer
 
@@ -67,7 +67,7 @@ fun IrisDialogContainer(
 )
 ```
 
-<sub>Source: [Dialog.kt:139](../../iris-popups/src/main/kotlin/dev/irisui/popups/Dialog.kt#L139)</sub>
+<sub>Source: [Dialog.kt:143](../../iris-popups/src/main/kotlin/dev/irisui/popups/Dialog.kt#L143)</sub>
 
 ## Dialogs.kt
 
@@ -91,7 +91,7 @@ fun IrisSingleChoiceDialog(
 )
 ```
 
-<sub>Source: [Dialogs.kt:38](../../iris-popups/src/main/kotlin/dev/irisui/popups/Dialogs.kt#L38)</sub>
+<sub>Source: [Dialogs.kt:39](../../iris-popups/src/main/kotlin/dev/irisui/popups/Dialogs.kt#L39)</sub>
 
 ### IrisLoadingDialog
 
@@ -109,7 +109,7 @@ fun IrisLoadingDialog(
 )
 ```
 
-<sub>Source: [Dialogs.kt:97](../../iris-popups/src/main/kotlin/dev/irisui/popups/Dialogs.kt#L97)</sub>
+<sub>Source: [Dialogs.kt:98](../../iris-popups/src/main/kotlin/dev/irisui/popups/Dialogs.kt#L98)</sub>
 
 ### IrisInputDialog
 
@@ -137,7 +137,7 @@ fun IrisInputDialog(
 )
 ```
 
-<sub>Source: [Dialogs.kt:122](../../iris-popups/src/main/kotlin/dev/irisui/popups/Dialogs.kt#L122)</sub>
+<sub>Source: [Dialogs.kt:123](../../iris-popups/src/main/kotlin/dev/irisui/popups/Dialogs.kt#L123)</sub>
 
 ## FloatingToolbar.kt
 
@@ -199,8 +199,8 @@ fun IrisPopupHost(
 
 ### IrisPopupMenuBox
 
-Anchors a popup menu to `anchor`. The menu opens as a blurred glass card that pops out of a point near the anchor
-(79 % across, 33 % down the panel), the way the "more" menus of ColorOS apps do, and closes the same way, faster.
+Anchors a popup menu to `anchor`. The menu opens as a blurred glass card that flies out of the anchor on a slight arc,
+grows a little past its size and settles; it goes back the same way, faster.
 
 ```kotlin
 @Composable
@@ -218,7 +218,7 @@ fun IrisPopupMenuBox(
 )
 ```
 
-<sub>Source: [PopupMenu.kt:144](../../iris-popups/src/main/kotlin/dev/irisui/popups/PopupMenu.kt#L144)</sub>
+<sub>Source: [PopupMenu.kt:223](../../iris-popups/src/main/kotlin/dev/irisui/popups/PopupMenu.kt#L223)</sub>
 
 ### IrisMenuItem
 
@@ -239,13 +239,13 @@ fun IrisMenuItem(
 )
 ```
 
-<sub>Source: [PopupMenu.kt:415](../../iris-popups/src/main/kotlin/dev/irisui/popups/PopupMenu.kt#L415)</sub>
+<sub>Source: [PopupMenu.kt:650](../../iris-popups/src/main/kotlin/dev/irisui/popups/PopupMenu.kt#L650)</sub>
 
 ### IrisMenuSubmenu
 
-A row that opens a submenu: the rows of `content` replace the rows of the menu (under a back row with `text`) and the card
-changes size to fit them. The back button or the back row return to the menu; choosing a row of the submenu closes the
-whole menu like any other row. Submenus can be nested.
+A row that opens a submenu: a second card with the rows of `content` grows out of it, over the menu, which stays visible
+behind. The back button, the first row of the submenu or a tap on the menu behind close it again; choosing a row of the
+submenu closes the whole menu like any other row. Submenus can be nested.
 
 ```kotlin
 @Composable
@@ -258,7 +258,7 @@ fun IrisMenuSubmenu(
 )
 ```
 
-<sub>Source: [PopupMenu.kt:434](../../iris-popups/src/main/kotlin/dev/irisui/popups/PopupMenu.kt#L434)</sub>
+<sub>Source: [PopupMenu.kt:669](../../iris-popups/src/main/kotlin/dev/irisui/popups/PopupMenu.kt#L669)</sub>
 
 ### IrisMenuHeader
 
@@ -269,7 +269,7 @@ A small grey line of text above rows, for a hint or the name of a group. It cann
 fun IrisMenuHeader(text: String, modifier: Modifier = Modifier)
 ```
 
-<sub>Source: [PopupMenu.kt:458](../../iris-popups/src/main/kotlin/dev/irisui/popups/PopupMenu.kt#L458)</sub>
+<sub>Source: [PopupMenu.kt:693](../../iris-popups/src/main/kotlin/dev/irisui/popups/PopupMenu.kt#L693)</sub>
 
 ### IrisMenuDivider
 
@@ -281,5 +281,5 @@ device pixel high), inset by the 20 dp side padding of the rows.
 fun IrisMenuDivider(modifier: Modifier = Modifier)
 ```
 
-<sub>Source: [PopupMenu.kt:523](../../iris-popups/src/main/kotlin/dev/irisui/popups/PopupMenu.kt#L523)</sub>
+<sub>Source: [PopupMenu.kt:758](../../iris-popups/src/main/kotlin/dev/irisui/popups/PopupMenu.kt#L758)</sub>
 

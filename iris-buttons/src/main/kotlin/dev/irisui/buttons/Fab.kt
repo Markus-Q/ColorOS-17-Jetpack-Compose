@@ -23,8 +23,8 @@ import androidx.compose.ui.unit.dp
 import dev.irisui.core.IrisIcon
 import dev.irisui.core.IrisText
 import dev.irisui.core.IrisTheme
+import dev.irisui.effects.buttonRim
 import dev.irisui.effects.IrisHaptic
-import dev.irisui.effects.TouchMotionDefaults
 import dev.irisui.effects.irisClickable
 import dev.irisui.effects.persistentGlow
 import dev.irisui.effects.touchGlow
@@ -56,14 +56,14 @@ fun IrisFab(
             .touchMotion(
                 shape = shape,
                 cancelOnLeave = false,
-                highlight = TouchMotionDefaults.AccentHighlight,
-                highlightAlpha = TouchMotionDefaults.AccentHighlightAlpha,
+                highlightAlpha = 0f,
             )
             // The glow is a short ellipse right under the button; it is wider while the button shows its label.
             .persistentGlow(color, spread = 10.dp, offsetY = 2.dp, alpha = 0.34f, halfWidth = if (extended) 40.dp else 21.dp)
             .clip(shape)
             .background(fabGradient(color))
-            .touchGlow(color = colors.onAccent.copy(alpha = 0.3f), radius = 70.dp)
+            .buttonRim(shape, 0.32f)
+            .touchGlow(strength = 0.3f, radius = 70.dp)
             .irisClickable(onClick, haptic = IrisHaptic.Tap),
         verticalAlignment = Alignment.CenterVertically,
     ) {

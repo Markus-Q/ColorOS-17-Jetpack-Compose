@@ -1,5 +1,6 @@
 package dev.irisui.catalog
 
+import dev.irisui.effects.rememberIrisFlingBehavior
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -23,7 +24,7 @@ fun HomeScreen(onOpen: (CatalogDestination) -> Unit) {
         subtitle = "Components for a ColorOS 17 look",
         scrollOffset = listState.titleScrollOffset(),
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
+        LazyColumn(Modifier.fillMaxSize(), flingBehavior = rememberIrisFlingBehavior(), state = listState, contentPadding = padding) {
             item { LargeTitle() }
             CatalogSection.entries.forEach { section ->
                 item(key = section.name) {

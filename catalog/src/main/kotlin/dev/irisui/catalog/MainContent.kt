@@ -31,9 +31,6 @@ import dev.irisui.catalog.demos.PressAnimationDemo
 import dev.irisui.catalog.demos.PrimaryButtonDemo
 import dev.irisui.catalog.demos.RoundPlusButtonDemo
 import dev.irisui.catalog.demos.SearchBarDemo
-import dev.irisui.catalog.demos.HabitsExample
-import dev.irisui.catalog.demos.PreferencesExample
-import dev.irisui.catalog.demos.TypeScale
 import dev.irisui.catalog.demos.SecondaryButtonDemo
 import dev.irisui.catalog.demos.SectionHeaderDemo
 import dev.irisui.catalog.demos.SegmentedTabsDemo
@@ -131,8 +128,5 @@ private fun DemoScreen(destination: CatalogDestination, onBack: () -> Unit, onPu
         CatalogDestination.SoftShadow -> SoftShadowDemo(onBack)
         CatalogDestination.MusicProgress -> MusicProgressDemo(onBack)
 
-        CatalogDestination.PreferencesExample -> PreferencesExample(onBack)
-        CatalogDestination.HabitsExample -> HabitsExample(onBack)
-        CatalogDestination.TypeScale -> TypeScale(onBack)
     }
 }

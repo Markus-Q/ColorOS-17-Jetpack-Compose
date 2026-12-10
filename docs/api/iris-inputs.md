@@ -47,7 +47,7 @@ fun IrisRadioButton(
 
 The bar of a chat screen: a glass field that grows with what is typed (up to `maxLines`, then it scrolls), an optional
 `leading` slot in front of it (an attach button) and a round send button that appears as soon as there is something to
-send. `onSend` is called with the current `value`; clearing the field afterwards is up to you.
+send. It moves up with the keyboard (the activity must draw edge to edge, as with `enableEdgeToEdge()`). `onSend` is called with the current `value`; clearing the field afterwards is up to you.
 
 ```kotlin
 @Composable
@@ -64,18 +64,19 @@ fun IrisMessageInputBar(
 )
 ```
 
-<sub>Source: [MessageInputBar.kt:42](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/MessageInputBar.kt#L42)</sub>
+<sub>Source: [MessageInputBar.kt:43](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/MessageInputBar.kt#L43)</sub>
 
 ## MusicProgress.kt
 
 ### IrisMusicProgress
 
-Progress bar of a player. The bar swells while it is touched, a tap slides it to the spot, a drag follows the finger (with a tick
-every 5 %), and while `playing` a conic light circles around its head. It uses nothing newer than Android 8: the light is a
-rotating sweep gradient that a soft round mask cuts out, drawn on the canvas.
+Progress bar of a ColorOS player: the elapsed time, a thin rail and the remaining time in one line. While `playing` a cone
+of light in `color` trails behind the current position, widening and fading the further back it is, and the end of the
+filled part glows white. The rail gets a little thicker while it is touched; a tap slides to the spot, a drag follows the
+finger (with a tick every 5 %) and takes the whole line, times included, a little with it. It needs no shader and works from Android 8.
 
 `progress` is the played part (0..1), `onSeek` is called with the wanted position while the user touches the bar,
-`onSeekFinished` when the finger is lifted. The texts under the bar are optional; give them in the form you want ("1:24", "-2:11").
+`onSeekFinished` when the finger is lifted. The texts are optional; give them in the form you want ("1:24", "-2:11").
 
 ```kotlin
 @Composable
@@ -89,10 +90,12 @@ fun IrisMusicProgress(
     elapsed: String? = null,
     remaining: String? = null,
     color: Color = IrisTheme.colors.accent,
+    /** Colour of the times and, faintly, of the rail: set it to what reads well on the surface behind the bar. */
+    contentColor: Color = IrisTheme.colors.content,
 )
 ```
 
-<sub>Source: [MusicProgress.kt:62](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/MusicProgress.kt#L62)</sub>
+<sub>Source: [MusicProgress.kt:75](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/MusicProgress.kt#L75)</sub>
 
 ## NumberPicker.kt
 
@@ -287,7 +290,7 @@ fun IrisTextField(
 )
 ```
 
-<sub>Source: [TextFields.kt:59](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/TextFields.kt#L59)</sub>
+<sub>Source: [TextFields.kt:60](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/TextFields.kt#L60)</sub>
 
 ### IrisUnderlineTextField
 
@@ -314,7 +317,7 @@ fun IrisUnderlineTextField(
 )
 ```
 
-<sub>Source: [TextFields.kt:142](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/TextFields.kt#L142)</sub>
+<sub>Source: [TextFields.kt:143](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/TextFields.kt#L143)</sub>
 
 ### IrisSearchBar
 
@@ -335,5 +338,5 @@ fun IrisSearchBar(
 )
 ```
 
-<sub>Source: [TextFields.kt:242](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/TextFields.kt#L242)</sub>
+<sub>Source: [TextFields.kt:243](../../iris-inputs/src/main/kotlin/dev/irisui/inputs/TextFields.kt#L243)</sub>
 

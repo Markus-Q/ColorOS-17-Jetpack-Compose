@@ -1,5 +1,8 @@
 package dev.irisui.catalog.demos
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -274,9 +277,19 @@ fun MusicProgressDemo(onBack: () -> Unit) {
         }
     }
     fun clock(seconds: Int) = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
-    DemoPage("Music progress", onBack, subtitle = "A conic light circles around the head of the bar") {
+    DemoPage("Music progress", onBack, subtitle = "A cone of light trails behind the position while it plays") {
         demoSection("Player") {
+            // One plain colour behind the player; the bar takes a light tone of the same colour.
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(IrisTheme.shapes.card)
+                    .background(Color(0xFF2A1F4D))
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+            ) {
             IrisMusicProgress(
+                color = Color(0xFFA98BFF),
+                contentColor = Color.White,
                 progress = progress,
                 onSeek = { seeking = true; progress = it },
                 onSeekFinished = { seeking = false },
@@ -284,11 +297,12 @@ fun MusicProgressDemo(onBack: () -> Unit) {
                 elapsed = clock((progress * total).toInt()),
                 remaining = "-" + clock(total - (progress * total).toInt()),
             )
+            }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 IrisText("Playing", style = IrisTheme.typography.body)
                 IrisSwitch(playing, { playing = it })
             }
-            Caption("Tap the bar to slide to a spot, drag it to scrub (a tick every 5 %). While paused the light turns slowly and dims.")
+            Caption("Tap the bar to slide to a spot, drag it to scrub (a tick every 5 %). While paused the light goes out.")
         }
     }
 }
