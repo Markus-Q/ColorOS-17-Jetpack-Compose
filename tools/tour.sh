@@ -6,13 +6,13 @@
 # (tap the button, screenshot) and copied to docs/media/catalog/{dark,light}.
 # The dark shots show the system theme, so run it with the phone in dark mode (the script never changes the setting).
 . "$(dirname "$0")/lib.sh"
-LIST="BottomNavPill TopBar LargeTitle SegmentedTabs PageTransitions PrimaryButton SecondaryButton IconButton RoundPlusButton TextButton Switch TextField SearchBar Checkbox Slider Progress Card ListItem GroupedList SectionHeader Divider Badge BlurLab PressAnimation Haptics TouchGlow PersistentGlow DragPhysics"
+LIST="BottomNavPill TopBar LargeTitle SegmentedTabs PageTransitions PrimaryButton SecondaryButton IconButton RoundPlusButton TextButton Switch TextField SearchBar Checkbox Slider Progress Card ListItem GroupedList SectionHeader Divider Badge BlurLab PressAnimation Haptics TouchGlow PersistentGlow DragPhysics FloatingToolbar Fab MessageInput MusicProgress Metaball SoftShadow Dialog BottomSheet PopupMenu"
 if [ "$1" = "convert" ]; then
   for theme in dark light; do
     mkdir -p "$ROOT/docs/media/catalog/$theme"
     for f in "$SHOTS"/tour_${theme}_*.png; do
       n=$(basename "$f" .png); n=${n#tour_${theme}_}
-      ffmpeg -v error -y -i "$f" -vf "crop=1080:2234:0:120,scale=540:-1:flags=lanczos" "$ROOT/docs/media/catalog/$theme/$n.png"
+      ffmpeg -v error -y -i "$f" -vf "crop=iw:ih*2234/2354:0:ih*120/2354,scale=540:-1:flags=lanczos" "$ROOT/docs/media/catalog/$theme/$n.png"
     done
   done
   exit 0

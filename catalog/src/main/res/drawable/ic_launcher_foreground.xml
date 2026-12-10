@@ -1,16 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#331A8CFF"
-        android:pathData="M24,58 h60 a14,14 0 0 1 0,28 h-60 a14,14 0 0 1 0,-28 z" />
-    <path
-        android:fillColor="#FF1A8CFF"
-        android:pathData="M30,40 h48 a14,14 0 0 1 0,28 h-48 a14,14 0 0 1 0,-28 z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M54,47 a7,7 0 1 1 0,14 a7,7 0 1 1 0,-14 z" />
+<!-- The glass ring and bead of the logo (docs/media/logo.svg), drawn in its 1024 units and scaled into the icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="18" android:translateY="18" android:scaleX="0.0703125" android:scaleY="0.0703125">
+        <!-- soft blue light behind the ring -->
+        <path android:pathData="M162,512a350,350 0,1 0,700 0a350,350 0,1 0,-700 0z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="512" android:centerY="512" android:gradientRadius="350">
+                    <item android:offset="0.42" android:color="#001A8CFF" />
+                    <item android:offset="0.68" android:color="#8C1A8CFF" />
+                    <item android:offset="1" android:color="#001A8CFF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:fillType="evenOdd" android:pathData="M230,512a282,282 0,1 0,564 0a282,282 0,1 0,-564 0zM322,512a190,190 0,1 0,380 0a190,190 0,1 0,-380 0z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="315" android:startY="230" android:endX="709" android:endY="794">
+                    <item android:offset="0" android:color="#F26CC0FF" />
+                    <item android:offset="0.55" android:color="#F21A8CFF" />
+                    <item android:offset="1" android:color="#F20B4FD6" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- edge light: along the top of the outer edge and the bottom of the inner edge -->
+        <path android:strokeWidth="10" android:pathData="M235,512a277,277 0,0 1,554 0">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear" android:startX="512" android:startY="235" android:endX="512" android:endY="470" android:startColor="#F2FFFFFF" android:endColor="#00FFFFFF" />
+            </aapt:attr>
+        </path>
+        <path android:strokeWidth="10" android:pathData="M317,512a195,195 0,0 0,390 0">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear" android:startX="512" android:startY="560" android:endX="512" android:endY="707" android:startColor="#00FFFFFF" android:endColor="#E6FFFFFF" />
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#4D04122E" android:pathData="M442,522a70,70 0,1 0,140 0a70,70 0,1 0,-140 0z" />
+        <path android:fillColor="#FFEEF3FA" android:pathData="M442,512a70,70 0,1 0,140 0a70,70 0,1 0,-140 0z" />
+    </group>
 </vector>

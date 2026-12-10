@@ -32,7 +32,7 @@ the catalog has its own recording, see [Recordings](docs/recordings.md).
 <table>
 <tr>
 <td align="center" valign="top"><img src="docs/media/drag-physics.gif" width="250" alt="Drag physics"><br><sub><b>Drag physics</b><br>shrinks while held, follows the finger with rubber-band resistance, springs back with an overshoot</sub></td>
-<td align="center" valign="top"><img src="docs/media/press-animation.gif" width="250" alt="Press animation"><br><sub><b>Press animation</b><br>everything shrinks while held, small and wide things by different amounts</sub></td>
+<td align="center" valign="top"><img src="docs/media/press-animation.gif" width="250" alt="Press animation"><br><sub><b>Press animation</b><br>everything shrinks while held, small and wide things by different amounts; only a light under the finger, the button does not brighten</sub></td>
 </tr>
 <tr>
 <td align="center" valign="top"><img src="docs/media/slider.gif" width="250" alt="Sliders"><br><sub><b>Sliders</b><br>a light follows the thumb; stepped sliders trail the finger and catch up at every dot</sub></td>
@@ -40,12 +40,25 @@ the catalog has its own recording, see [Recordings](docs/recordings.md).
 <td align="center" valign="top"><img src="docs/media/segmented-tabs.gif" width="250" alt="Segmented tabs"><br><sub><b>Segmented tabs</b><br>tap a segment or slide the thumb</sub></td>
 </tr>
 <tr>
-<td align="center" valign="top"><img src="docs/media/popup-menu.gif" width="250" alt="Popup menu"><br><sub><b>Popup menu</b><br>glass panel scaling out of the corner nearest its anchor, rows light up while pressed</sub></td>
+<td align="center" valign="top"><img src="docs/media/popup-menu.gif" width="250" alt="Popup menu"><br><sub><b>Popup menu</b><br>flies out of its anchor; submenus open as a second card in front of the shrunken menu</sub></td>
 <td align="center" valign="top"><img src="docs/media/checkbox.gif" width="250" alt="Checkbox"><br><sub><b>Checkbox</b><br>the tick draws itself, "select all" follows the rows</sub></td>
 </tr>
 <tr>
-<td align="center" valign="top"><img src="docs/media/touch-glow.gif" width="250" alt="Touch glow"><br><sub><b>Touch glow</b><br>a light follows the finger and fades out</sub></td>
+<td align="center" valign="top"><img src="docs/media/touch-glow.gif" width="250" alt="Touch glow"><br><sub><b>Touch glow</b><br>a white light follows the finger and makes the colour under it richer</sub></td>
 <td align="center" valign="top"><img src="docs/media/progress.gif" width="250" alt="Progress"><br><sub><b>Progress</b><br>bar, indeterminate bar, ring and spinner</sub></td>
+</tr>
+</table>
+
+### New in 0.1.2
+
+<table>
+<tr>
+<td align="center" valign="top"><img src="docs/media/music-progress.gif" width="250" alt="Music progress"><br><sub><b>Music progress</b><br>a smooth cone of light trails behind the position; the whole line follows a dragging finger</sub></td>
+<td align="center" valign="top"><img src="docs/media/metaball.gif" width="250" alt="Metaball"><br><sub><b>Metaball</b><br>a search bar lets go of its button: the neck thins and tears</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/media/fab.gif" width="190" alt="Floating action button"><br><sub><b>Floating action button</b><br>folds into a circle while the list scrolls</sub></td>
+<td align="center" valign="top"><img src="docs/media/floating-toolbar.gif" width="190" alt="Floating toolbar"><br><sub><b>Floating toolbar</b><br>actions side by side, the rest under More</sub></td>
 </tr>
 </table>
 
@@ -84,6 +97,12 @@ Taken on the phone (OnePlus 15, ColorOS 17.0.1) from the catalog app: the same s
 <td align="center"><img src="docs/media/screens/dialog-dark.png" width="185" alt="Dialog"><br><sub>Dialog</sub></td>
 <td align="center"><img src="docs/media/screens/bottom-sheet-dark.png" width="185" alt="Bottom sheet"><br><sub>Bottom sheet</sub></td>
 </tr>
+<tr>
+<td align="center"><img src="docs/media/screens/music-progress-dark.png" width="185" alt="Music progress"><br><sub>Music progress</sub></td>
+<td align="center"><img src="docs/media/screens/fab-dark.png" width="185" alt="Floating action button"><br><sub>Floating action button</sub></td>
+<td align="center"><img src="docs/media/screens/floating-toolbar-dark.png" width="185" alt="Floating toolbar"><br><sub>Floating toolbar</sub></td>
+<td align="center"><img src="docs/media/screens/metaball-dark.png" width="185" alt="Metaball"><br><sub>Metaball</sub></td>
+</tr>
 </table>
 
 **Light**
@@ -100,6 +119,12 @@ Taken on the phone (OnePlus 15, ColorOS 17.0.1) from the catalog app: the same s
 <td align="center"><img src="docs/media/screens/popup-menu-light.png" width="185" alt="Popup menu, light"><br><sub>Popup menu</sub></td>
 <td align="center"><img src="docs/media/screens/dialog-light.png" width="185" alt="Dialog, light"><br><sub>Dialog</sub></td>
 <td align="center"><img src="docs/media/screens/bottom-sheet-light.png" width="185" alt="Bottom sheet, light"><br><sub>Bottom sheet</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/screens/music-progress-light.png" width="185" alt="Music progress, light"><br><sub>Music progress</sub></td>
+<td align="center"><img src="docs/media/screens/fab-light.png" width="185" alt="Floating action button, light"><br><sub>Floating action button</sub></td>
+<td align="center"><img src="docs/media/screens/floating-toolbar-light.png" width="185" alt="Floating toolbar, light"><br><sub>Floating toolbar</sub></td>
+<td align="center"><img src="docs/media/screens/metaball-light.png" width="185" alt="Metaball, light"><br><sub>Metaball</sub></td>
 </tr>
 </table>
 
